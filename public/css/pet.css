@@ -188,6 +188,10 @@
 .pet.t-nod .flip { animation: pt-nod 0.9s ease-in-out; transform-origin: 50% 100%; }
 .pet.t-sniff .flip { animation: pt-sniff 1.2s ease-in-out; transform-origin: 50% 100%; }
 @keyframes pt-yawn { 0%, 100% { scale: 1 1; } 35%, 65% { scale: 0.93 1.15; } }
+.pet.t-perk .flip { animation: pt-perk 0.7s var(--ease-spring, ease-out); transform-origin: 50% 100%; }
+.pet.t-tilt .flip { animation: pt-tilt 1s ease-in-out; transform-origin: 50% 100%; }
+@keyframes pt-perk { 0%, 100% { scale: 1 1; translate: 0 0; } 30% { scale: 0.96 1.1; translate: 0 -3px; } 60% { scale: 1.02 1.04; translate: 0 -1px; } }
+@keyframes pt-tilt { 0%, 100% { rotate: 0deg; } 30%, 70% { rotate: 11deg; } 50% { rotate: 9deg; } }
 @keyframes pt-nod { 0%, 100% { rotate: 0deg; } 25% { rotate: 6deg; } 50% { rotate: -2deg; } 75% { rotate: 5deg; } }
 @keyframes pt-sniff { 0%, 100% { translate: 0 0; } 20%, 60% { translate: 4px 1px; } 40%, 80% { translate: 7px 0; } }
 .pet.t-dance .flip { animation: pt-dance 1.6s ease-in-out; transform-origin: 50% 100%; }

@@ -187,9 +187,20 @@ html[data-tema] .appbar.scrolled { background: var(--surface-container); -webkit
 html[data-tema="modern"] .appbar.scrolled { box-shadow: 0 4px 0 var(--edge); }
 
 /* ---------- Notas con cinta adhesiva en el buzon ---------- */
-html[data-tema="modern"] .msg-track .msg-item { position: relative; border-radius: 18px; box-shadow: 0 4px 0 var(--edge); }
-html[data-tema="modern"] .msg-track .msg-item::before { content: ""; position: absolute; left: 50%; top: -8px; width: 54px; height: 16px; margin-left: -27px; background: #ffe49a; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
-html[data-tema="modern"] .msg-track .msg-item:nth-child(even)::before { background: #e3d6ff; transform: rotate(3deg); }
+html[data-tema="modern"] .msgs .msg-item { position: relative; border-radius: 18px; box-shadow: 0 4px 0 var(--edge); }
+html[data-tema="modern"] .msgs .msg-item::before { content: ""; position: absolute; left: 50%; top: -8px; width: 54px; height: 16px; margin-left: -27px; background: #ffe49a; border-radius: 3px; transform: rotate(-3deg); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12); }
+html[data-tema="modern"] .msgs .msg-item:nth-child(even)::before { background: #e3d6ff; transform: rotate(3deg); }
+
+/* Notas del buzon: tres papelitos pastel (lila, durazno, mantequilla) que contrastan con el tablero y con su texto.
+   Valen igual con 1 o 2 mensajes que con el bucle de muchos. */
+html[data-tema="modern"] { --nota-1: #e3d6ff; --nota-1t: #33206e; --nota-2: #ffdcc2; --nota-2t: #5a2a0c; --nota-3: #fff0c9; --nota-3t: #3a2500; }
+html[data-tema="modern"][data-theme="dark"] { --nota-1: #6a52b8; --nota-1t: #ffffff; --nota-2: #a35a2a; --nota-2t: #fff1e4; --nota-3: #8a6a12; --nota-3t: #fff6d6; }
+html[data-tema="modern"] .msgs .msg-item:nth-child(3n + 1) { background: var(--nota-1); color: var(--nota-1t); }
+html[data-tema="modern"] .msgs .msg-item:nth-child(3n + 2) { background: var(--nota-2); color: var(--nota-2t); }
+html[data-tema="modern"] .msgs .msg-item:nth-child(3n) { background: var(--nota-3); color: var(--nota-3t); }
+html[data-tema="modern"] .msgs .msg-item:nth-child(odd) { rotate: -0.6deg; }
+html[data-tema="modern"] .msgs .msg-item:nth-child(even) { rotate: 0.6deg; }
+html[data-tema="modern"] .msgs .msg-item { background-image: none; }
 
 /* Novedades: cada diapositiva conserva su color pastel y su texto (antes quedaba texto oscuro sobre fondo oscuro) */
 html[data-tema="modern"] .slide { background: var(--c-bg); color: var(--c-fg); }

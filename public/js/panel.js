@@ -53,8 +53,7 @@
     { id: "explorer", ic: "hub", t: "Explorador", d: "Visita todas las secciones" },
     { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre el tema clásico" },
     { id: "owl", ic: "dark_mode", t: "Búho nocturno", d: "Visita la página de madrugada" },
-    { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" },
-    { id: "app", ic: "install_mobile", t: "De casa", d: "Instala la app" }
+    { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" }
   ];
   var got = [];
   try { got = JSON.parse(get("cp-ach") || "[]"); } catch (e) { got = []; }
@@ -223,7 +222,7 @@
     { t: "Cambiar tema claro / oscuro", d: "modo oscuro claro noche día", ic: "dark_mode", tag: "Acción", go: function () { closePanel(); $("#theme-btn").click(); } },
     { t: "Todas las novedades", d: "archivo historial novedades anteriores", ic: "campaign", tag: "Página", go: function () { location.href = "/novedades"; } },
     { t: "Compartir la página", d: "enlace copiar compartir", ic: "share", tag: "Acción", go: function () { doShare(); } },
-    { t: "Instalar la app", d: "pwa instalar aplicación", ic: "install_mobile", tag: "Acción", go: function () { showTab("ajustes"); } }
+    { t: "Copiar el enlace", d: "enlace copiar url", ic: "content_copy", tag: "Acción", go: function () { copyText(location.origin + location.pathname, "Enlace copiado"); } }
   ].forEach(function (a) { index.push(a); });
   index.forEach(function (it) { it.nt = norm(it.t); it.nb = norm(it.t + " " + it.d + " " + it.tag); });
 
@@ -338,7 +337,7 @@
   renderAch();
 
   /* ==========================================================
-     Más: app, compartir, redes
+     Más: compartir, copiar el enlace, redes
      ========================================================== */
 
   function doShare() {
@@ -349,20 +348,15 @@
   }
   $("#pn-share").addEventListener("click", doShare);
 
-  var deferred = null, inst = $("#pn-install"), instS = $("#pn-install-s");
-  var standalone = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) || navigator.standalone;
-  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
-  function instState() {
-    if (standalone) { instS.textContent = "Ya instalada"; inst.disabled = true; CP.ach.unlock("app"); }
-    else instS.textContent = "Como app";
+  /* Copiar el enlace y seguir las novedades por RSS */
+  function copyText(t, ok) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { CP.toast(ok); }, function () { CP.toast(t); });
+    else CP.toast(t);
   }
-  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); deferred = e; instState(); });
-  window.addEventListener("appinstalled", function () { standalone = true; deferred = null; instState(); CP.toast("¡App instalada!"); });
-  inst.addEventListener("click", function () {
-    if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; instState(); }); }
-    else CP.toast(ios ? "En Safari: Compartir → Añadir a pantalla de inicio" : "Busca «Instalar app» en el menú de tu navegador", 4200);
+  $("#pn-copy").addEventListener("click", function () { copyText(location.origin + location.pathname, "Enlace copiado"); });
+  $("#pn-news").addEventListener("click", function () {
+    copyText(location.origin + "/novedades.xml", "Enlace RSS copiado: pégalo en tu lector de noticias");
   });
-  instState();
 
   $("#pn-social").innerHTML = (S.social || []).filter(function (s) { return s.url && s.url !== "#"; }).map(function (s) {
     return '<a class="icon-btn tonal rip" href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(s.name) + '" title="' + esc(s.name) + '">' + icon(s.icon || "link") + "</a>";

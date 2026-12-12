@@ -874,12 +874,15 @@ html:not([data-theme="dark"]) .hero::after { opacity: 0.4; background: radial-gr
 .msg-track { display: flex; flex-direction: column; gap: 12px; padding: 8px 4px; }
 .msgs.loop::-webkit-scrollbar { display: none; }
 .msg-track .msg-item { animation: none; flex: none; }
-.msg-track .msg-item:nth-child(3n + 1) { background: var(--tertiary-container); color: var(--on-tertiary-container); }
-.msg-track .msg-item:nth-child(3n + 2) { background: var(--secondary-container); color: var(--on-secondary-container); }
-.msg-track .msg-item:nth-child(3n) { background: var(--primary-container); color: var(--on-primary-container); }
-.msg-track .msg-text { color: inherit; }
-.msg-track .msg-item:nth-child(odd) { margin-right: 14px; }
-.msg-track .msg-item:nth-child(even) { margin-left: 14px; }
+.msgs .msg-item:nth-child(3n + 1) { background: var(--tertiary-container); color: var(--on-tertiary-container); }
+.msgs .msg-item:nth-child(3n + 2) { background: var(--secondary-container); color: var(--on-secondary-container); }
+.msgs .msg-item:nth-child(3n) { background: var(--primary-container); color: var(--on-primary-container); }
+.msgs .msg-text { color: inherit; }
+.msgs .msg-item:nth-child(odd) { margin-right: 14px; }
+.msgs .msg-item:nth-child(even) { margin-left: 14px; }
+.msgs:not(.loop) { padding: 10px 4px; }
+.msgs .msg-item:nth-child(2) { animation-delay: .12s; }
+.msgs .msg-item:nth-child(3) { animation-delay: .24s; }
 @keyframes wallLoop { to { transform: translate3d(0, -50%, 0); } }
 
 
@@ -930,3 +933,8 @@ html:not([data-theme="dark"]) .hero::after { opacity: 0.4; background: radial-gr
 .ctx-menu .icon { width: 18px; height: 18px; flex: none; }
 @keyframes ctxIn { from { transform: scale(0.85); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .ctx-menu { animation: none; } }
+
+
+/* ---------- Punto de "novedad nueva" ---------- */
+.has-new { position: relative; }
+.has-new::after { content: ""; position: absolute; top: 6px; right: 6px; width: 10px; height: 10px; border-radius: 50%; background: var(--tertiary); box-shadow: 0 0 0 2px var(--surface); pointer-events: none; }

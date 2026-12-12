@@ -243,8 +243,8 @@
   }
 
   /* ---------- Trucos y reacciones ---------- */
-  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff", "dance", "pounce"];
-  var TMS = { dance: 1600, pounce: 900, yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600 };
+  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff", "dance", "pounce", "perk", "tilt"];
+  var TMS = { dance: 1600, pounce: 900, yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600, perk: 700, tilt: 1000 };
   var TSAY = { dance: ["¡A bailar!", "*baila*"], pounce: ["¡Te atrapé!", "¡Hop, hop!"], yawn: ["*bosteza* Aaaah", "Tengo sueñito…"], nod: ["Mmm, sí, sí", "Buena idea"], sniff: ["*olfatea*", "¿Y esto qué es?"], hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
   function trick(name, quietly) {
     if (!el || still || state === "held" || state === "fall" || state === "walk") return false;
@@ -545,6 +545,40 @@
   window.addEventListener("scroll", function () {
     var n = performance.now(), d = scrollY - sy;
     if (n - sT > 250) { if (Math.abs(d) > 1800) chat(d > 0 ? "¡Wow, qué rápido bajas!" : "¡Hacia arriba! Mareo…", "shock", 1700); sy = scrollY; sT = n; }
+  }, { passive: true });
+  /* Reacciones al cursor y al dedo: curiosidad al pasar por encima, susto si el cursor llega muy rapido,
+     ronroneo si se queda un rato y gesto de curiosidad cuando se toca la pantalla cerca. */
+  var hoverT = 0, nearT = 0, lastMv = { x: 0, y: 0, t: 0 };
+  function hoverOn() {
+    if (!el || still || state !== "sit" || drag) return;
+    trick("perk", true);
+    clearTimeout(hoverT);
+    hoverT = setTimeout(function () {
+      if (!el || state !== "sit" || drag) return;
+      el.classList.add("purr"); say("Mrrrr…", 1600);
+      setTimeout(function () { el && el.classList.remove("purr"); }, 1500);
+    }, 1400);
+  }
+  function hoverOff() { clearTimeout(hoverT); }
+  document.addEventListener("pointerover", function (e) {
+    if (e.pointerType === "mouse" && el && el.contains(e.target) && !el.contains(e.relatedTarget)) hoverOn();
+  }, { passive: true });
+  document.addEventListener("pointerout", function (e) { if (el && el.contains(e.target) && !el.contains(e.relatedTarget)) hoverOff(); }, { passive: true });
+  document.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" || !el || state !== "sit" || drag) return;
+    var t = performance.now(), dt = t - lastMv.t, r = el.getBoundingClientRect();
+    var near = Math.abs(e.clientX - (r.left + r.width / 2)) < 110 && Math.abs(e.clientY - (r.top + r.height / 2)) < 110;
+    if (near && dt < 80 && Math.hypot(e.clientX - lastMv.x, e.clientY - lastMv.y) / Math.max(dt, 4) > 2.2 && t - nearT > 9000 && !el.contains(e.target)) {
+      nearT = t; trick("shock", true); say("¡Ah! Casi me asustas.", 1700);
+    }
+    lastMv = { x: e.clientX, y: e.clientY, t: t };
+  }, { passive: true });
+  document.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse" || !el || still || state !== "sit" || drag || el.contains(e.target)) return;
+    var r = el.getBoundingClientRect(), cx = r.left + r.width / 2;
+    if (Math.abs(e.clientX - cx) < 220 && Math.abs(e.clientY - r.top) < 260) {
+      setFace(e.clientX > cx ? 1 : -1); trick("tilt", true);
+    }
   }, { passive: true });
   /* Saludo segun la hora al aparecer */
   function greet() {

@@ -1,5 +1,13 @@
 # Historial de cambios — Zoren's Place
 
+## v4.4.0
+- **Buzón:** las notas vuelven a tener sus tres colores pastel (lila, durazno y mantequilla) con buen contraste en claro y oscuro. Antes solo se coloreaban cuando había tres o más mensajes (el bucle); con uno o dos se mezclaban con el fondo. Entrada escalonada de las notas.
+- **Ya no es una app instalable (PWA):** se quitan el manifiesto, los iconos de instalación, el botón Instalar y el logro "De casa". `sw.js` queda como un service worker de retirada que borra las copias guardadas de quien ya la tenía instalada (se puede eliminar en unas semanas).
+- **Panel rápido:** Compartir, Copiar el enlace y Novedades (copia el enlace RSS).
+- **RSS** en `/novedades.xml` con las novedades publicadas en el panel.
+- **Punto de novedad nueva** junto a Novedades cuando hay una que aún no has visto (se guarda solo en tu navegador).
+- **Mascota:** curiosidad al pasar el cursor por encima (orejas atentas), ronroneo si el cursor se queda, susto si el cursor llega muy rápido, ladeo de cabeza al tocar la pantalla cerca.
+
 ## v4.3.0
 - **Panel reorganizado en el orden de la página:** Inicio, Conóceme y redes, Novedades, Proyectos, Libros, Galería, Avances y Buzón; aparte, Versiones, Ruta, Contacto y avisos y Archivos.
 - **Proyectos, Redes y Versiones** ya se editan desde el panel (agregar, editar, ocultar, borrar y ordenar con flechas). El color de cada proyecto lo decide su posición, y la lista lo muestra.

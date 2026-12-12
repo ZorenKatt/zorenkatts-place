@@ -53,7 +53,7 @@ async function readLive(env) {
     const updates = {};
     for (const r of nov.results) {
       (updates[monthKey(r.fecha)] = updates[monthKey(r.fecha)] || []).push({
-        title: text(r.titulo), description: text(r.descripcion), category: text(r.categoria) || "Sitio", icon: text(r.icono) || "campaign"
+        date: text(r.fecha), title: text(r.titulo), description: text(r.descripcion), category: text(r.categoria) || "Sitio", icon: text(r.icono) || "campaign"
       });
     }
     live.updates = updates;
