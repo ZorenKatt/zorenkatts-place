@@ -1,9 +1,4 @@
-/* ==========================================================
-   Panel /admin de Zoren's Place - estilo moderno "V4":
-   dibujos animados planos de los 2010 (violeta + naranja), pildoras con
-   repisa de color solido, tarjetas redondas y subrayados ondulados.
-   Solo anima transform y opacidad. Opaco: sin blur ni transparencias.
-   ========================================================== */
+/* Estilos del panel /admin. */
 @font-face { font-family: "Fredoka"; src: url("../assets/fonts/fredoka-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
 
 /* ---------- Paleta: claro = naranja manda, oscuro = violeta manda ---------- */

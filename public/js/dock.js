@@ -1,15 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Dock de secciones (las dos versiones)
-   - Aparece al bajar del inicio y se queda fijo en la ventana.
-   - Píldora flotante centrada abajo (solo atajos). El menú de arriba se queda
-     siempre visible con el logo, el botón de tema y —mientras el dock está
-     puesto— el nombre de la sección en la que estás.
-   - La sección actual se resalta sola; tocar un icono salta a ella.
-   - La mascota pequeña camina POR ENCIMA del dock (variable --pet-lift).
-   - Solo en móvil y tablet (menos de 1040 px): en escritorio la guía de arriba ya
-     muestra la sección actual, así que el dock sobraría.
-   Todo sale de data/content.js (las mismas secciones que el menú).
-   ========================================================== */
+/* Dock de secciones: píldora flotante de atajos (solo móvil y tablet). Resalta la sección actual. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE;

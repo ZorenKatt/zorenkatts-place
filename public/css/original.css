@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Base comun (gato siames, aviso, detalles de gato)
-   Aqui van: el gato siames (comun a
-   todos los temas), el aviso temporal y los detalles de gato discretos.
-   Solo anima transform y opacity.
-   ========================================================== */
+/* Base común: gato siamés, aviso temporal y detalles de gato. */
 :root, :root[data-theme] {
   --cat-fur: #f6e8d0; --cat-shade: #e6cca3; --cat-point: #5d3b2f; --cat-point2: #7a5242;
   --cat-stripe: #5d3b2f; --cat-muzzle: #7a5242; --cat-ear: #a86f5c; --cat-iris: #5cb7ff; --cat-eye: #ffffff;

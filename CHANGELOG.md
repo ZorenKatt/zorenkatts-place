@@ -1,5 +1,12 @@
 # Historial de cambios — Zoren's Place
 
+## v4.5.0
+- **El repositorio ahora es una plantilla:** `data/content.js` solo trae textos de guía (formato de la biografía, habilidades, listas) y el enlace a GitHub. Redes, biografía, novedades, libros y proyectos se escriben desde el panel y viven en Cloudflare. Se quitan del repositorio el SQL de carga de datos y su generador, y tres fechas personales del calendario.
+- **Enlaces cortos desde el panel:** `/go/<nombre>` redirige a la red con ese nombre (tabla de redes); `/discord`, `/github`... apuntan ahí.
+- **R2:** enlace `MEDIA` en `wrangler.toml` (bucket `zorenkatt-media`; créalo antes de publicar).
+- **README** reescrito: puesta en marcha, panel, fuentes del contenido, enlaces cortos, Google y personalización.
+- **Comentarios del código** reducidos a una línea útil por archivo.
+
 ## v4.4.0
 - **Buzón:** las notas vuelven a tener sus tres colores pastel (lila, durazno y mantequilla) con buen contraste en claro y oscuro. Antes solo se coloreaban cuando había tres o más mensajes (el bucle); con uno o dos se mezclaban con el fondo. Entrada escalonada de las notas.
 - **Ya no es una app instalable (PWA):** se quitan el manifiesto, los iconos de instalación, el botón Instalar y el logro "De casa". `sw.js` queda como un service worker de retirada que borra las copias guardadas de quien ya la tenía instalada (se puede eliminar en unas semanas).

@@ -4,3 +4,5 @@ node_modules/
 .dev.vars
 *.log
 *.patch
+
+mi-contenido.sql

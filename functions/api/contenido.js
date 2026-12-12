@@ -1,12 +1,7 @@
-// /api/contenido — el archivo de contenido del sitio (data/content.js) con lo vivo de D1 mezclado.
-//
-// Sirve el data/content.js estático tal cual y le añade al final lo que haya en las
-// tablas novedades, avances, ruta y ajustes de la base de datos D1 (ver schema.sql).
-// Así las novedades se editan desde el dashboard de Cloudflare sin volver a publicar el proyecto.
-//
-//  - Si una tabla está vacía (o no existe todavía), se queda lo escrito en data/content.js.
-//  - Si D1 falla, el sitio sigue funcionando con el contenido del archivo.
-//  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta esa caché.
+// /api/contenido — data/content.js con el contenido de D1 (panel /admin) mezclado al final.
+//  - Una lista vacía en D1 deja lo que diga data/content.js; si D1 falla, el sitio sigue con el archivo.
+//  - Cada lista puede salir de "repo", "d1" o "mezcla" (ajustes fuente_*; ver README).
+//  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta. El panel la borra al guardar.
 
 import { ensureSchema } from "../_lib/admin.js";
 

@@ -1,158 +1,156 @@
 # Zoren's Place
 
-Sitio personal (HTML + CSS + JS, sin dependencias ni paso de compilación) alojado en **Cloudflare Pages**, con unas pocas funciones de servidor (buzón y caricias de la mascota).
-Tiene dos estilos del mismo sitio: **Moderno** (dibujo animado de los 2010, violeta y naranja pastel) y un **Retro años 20** secreto (tinta y sepia), ambos con modo claro y oscuro.
+Sitio personal sin dependencias ni compilación (HTML + CSS + JavaScript) que corre en **Cloudflare Pages**.
+El contenido (novedades, proyectos, libros, galería, avances, redes, biografía...) **no vive en este repositorio**: se edita
+desde un panel (`/admin`) y se guarda en **Cloudflare D1** (datos) y **R2** (imágenes y PDF). Este repositorio es el código y
+una plantilla con textos de guía, así que puedes clonarlo y usarlo como base de tu propia página.
 
-## Estructura
+Tiene dos estilos: **Moderno** (dibujos animados planos de los 2010, violeta y naranja pastel) y un **Retro años 20** secreto,
+los dos con modo claro y oscuro, una mascota (gato), buzón de mensajes con moderación y un panel de administración.
 
-```
-public/                  ← lo que se publica
-  index.html             ← cascarón de la página (no suele tocarse)
-  404.html · links.html · admin.html
-  _headers · _redirects  ← seguridad, caché y enlaces cortos de Cloudflare
-  manifest.webmanifest · sw.js · robots.txt
-  data/calendar.js       ← fechas especiales (festivos de Colombia y otras) del widget Hoy
-  data/content.js        ← ★ AQUÍ EDITAS TODO: secciones, textos, novedades, redes, libros, avances...
-  css/                   ← theme (colores), style (componentes), original, cartoon (moderno) y retro, pet, hero (inicio y gato), dock
-  js/                    ← core, cat, hero, dock, carousel, sections, library, boot, guestbook, skin, pet, extras
-  assets/                ← fuentes, iconos, fondos pixel art; tú creas books/, gallery/, avances/
-functions/               ← Pages Functions (servidor): api/guestbook, api/reactions, api/pet, api/admin/guestbook
-schema.sql               ← tablas de la base de datos D1
-wrangler.toml            ← configuración de Cloudflare
-.github/workflows/ci.yml ← revisa los scripts en cada push
-CHANGELOG.md             ← historial de cambios
-```
-
-## Añadir cosas
-
-Todo en `public/data/content.js`:
-
-| Quiero… | Qué hago |
-|---|---|
-| Una novedad | Añado un objeto arriba del mes actual en `updates` (o creo el mes) |
-| Un avance suelto | Añado un objeto arriba en `feed` |
-| Un proyecto | Añado un objeto en `projects` |
-| Un libro en PDF | Subo el PDF a `public/assets/books/` y añado un objeto en `books` con `file` |
-| Una imagen | La subo a `public/assets/gallery/` y añado `{ src, alt, caption }` en `gallery` |
-| **Una sección nueva** | Añado un bloque en `sections` (ver el comentario al inicio de `content.js`). El menú se actualiza solo |
-
-Tipos de sección: `updates`, `feed`, `projects`, `books`, `gallery`, `about`, `mailbox`, `cards`.
-¿Necesitas algo distinto? Crea un tipo con `CP.registerType("mi-tipo", function (sec, body) { ... })` en un script nuevo.
-
-## Tema Clásico años 20 (easter egg)
-
-Se descubre con el código Konami (↑ ↑ ↓ ↓ ← → ← → B A), con 5 toques rápidos a la mascota, o añadiendo `?retro` a la dirección. Al descubrirlo aparece como tercer tema en Apariencia.
-
-## Calendario de fechas especiales
-- El widget «Hoy» del inicio tiene las pestañas **Hoy**, **Mes** y **Pronto**. En el mes se marcan con un punto las fechas especiales (punto grande = festivo en Colombia) y en «Pronto» aparecen las cinco siguientes.
-- Los festivos móviles de Colombia (ley Emiliani, Semana Santa, Ascensión, Corpus Christi, Sagrado Corazón) se calculan solos cada año, igual que el Día de la Madre, del Padre, del Niño y del Amor y la Amistad.
-- Para añadir o quitar fechas fijas, edita la lista `FIJAS` de `public/data/calendar.js` (mes, día, nombre, tipo e icono).
-- Las temporadas (decoración y cambios de color por fecha) se retiraron en la v4.0.2; el calendario solo informa, no cambia el aspecto.
-
-## Mascota
-
-Un gatito pasea por el borde inferior: se sienta, camina, mira al cursor y se duerme. Clic o toque = caricia; arrastrarlo = cogerlo (al soltarlo cae y rebota). Se guarda el número de caricias en el navegador. Se apaga con el interruptor "Mascota" del pie de página. Desde otro script puedes usar `CP.pet.say("Hola")`.
-
-## Publicar en Cloudflare Pages
-
-1. En el panel de Cloudflare: **Workers & Pages → Create → Pages → Connect to Git** y elige este repositorio.
-2. Configuración de compilación: **sin comando de compilación** y **directorio de salida: `public`**.
-3. Cada push a `main` se publica solo, y cada rama o pull request genera una vista previa con su propia dirección.
-4. Dominio propio (opcional): **Custom domains** dentro del proyecto. Con dominio propio conviene añadir `og:url`/`canonical` en `index.html` y un `sitemap.xml`.
-
-Para probarlo en local sin las funciones: `cd public && python3 -m http.server` y abre `http://localhost:8000` (el buzón funciona en modo local). Con las funciones y la base de datos: `npx wrangler pages dev public`.
-
-## Contenido vivo desde Cloudflare (novedades, avances, ruta)
-
-`/api/contenido` sirve `public/data/content.js` y le añade lo que haya en D1, así las novedades se editan sin subir nada al repositorio.
-
-Una sola vez (crea las tablas y carga los datos actuales):
+## Cómo está hecho
 
 ```
-npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
-npx wrangler d1 execute zorenkatt-db --remote --file=seed-contenido.sql
+public/                  lo que se publica
+  index.html             cascarón de la página (las secciones se generan con JavaScript)
+  novedades.html · links.html · 404.html · admin.html
+  _headers · _redirects  seguridad, caché y enlaces cortos
+  data/content.js        contenido base y textos de guía (plantilla)
+  data/calendar.js       fechas especiales del widget "Hoy"
+  css/                   theme (colores), style (base), cartoon (moderno), retro, pet, hero, dock, sky, panel, admin
+  js/                    core, boot, sections, library, hero, dock, carousel, guestbook, pet, panel, admin ...
+  assets/                fuentes, favicon e imagen para redes
+functions/               código de servidor (Pages Functions)
+  api/contenido.js       entrega content.js mezclado con lo guardado en D1
+  api/admin/*            API del panel (datos, archivos, buzón)
+  api/guestbook.js · reactions.js · pet.js   buzón, reacciones y caricias
+  go/[name].js           enlaces cortos /go/github, /go/discord ... (leen la tabla de redes)
+  media/[[path]].js      sirve los archivos subidos desde el panel
+  novedades.xml.js       RSS de las novedades
+schema.sql               tablas de D1
+wrangler.toml            configuración de Cloudflare (D1 y R2)
+scripts/check.mjs        revisa la sintaxis de todos los scripts (npm run check)
+CHANGELOG.md             historial de cambios
 ```
 
-Después, en el panel de Cloudflare: **Storage & Databases → D1 → zorenkatt-db → Console**:
+### De dónde sale el contenido
 
-```sql
-INSERT INTO novedades (fecha, titulo, descripcion, categoria, icono)
-VALUES ('2026-12-10', 'Título', 'Descripción corta', 'Sitio', 'sparkles');
-UPDATE novedades SET titulo = 'Nuevo título' WHERE id = 3;
-UPDATE novedades SET publicado = 0 WHERE id = 3;   -- ocultar
+El navegador pide `/api/contenido`: es `data/content.js` con lo guardado en D1 añadido al final. Cada lista puede salir de
+`"repo"` (el archivo), `"d1"` (el panel) o `"mezcla"` (los dos). Se elige en `fuentes` de `content.js` o en el panel (Resumen).
+Lo que escribes en el panel manda sobre los textos de guía de `content.js`. Si D1 falla, el sitio sigue con el archivo.
+La respuesta se guarda 60 s en la caché de Cloudflare; el panel la borra al guardar.
+
+## Poner tu propia copia en marcha
+
+Necesitas una cuenta de Cloudflare, Node 20 o superior y este repositorio clonado.
+
+1. **Identidad.** Edita en `public/data/content.js` el nombre de la página, tu nombre y alias. Cambia el dominio
+   (`zorenkatt.pages.dev`) en `index.html`, `novedades.html`, `404.html`, `robots.txt` y `sitemap.xml`, y en `wrangler.toml` el nombre del proyecto.
+2. **Proyecto de Pages.** En Cloudflare: Workers y Pages, Crear, **Pages**, conectar el repositorio. Directorio de salida: `public`
+   (sin comando de compilación). Importante: es un proyecto de *Pages*, no un Worker.
+3. **Base de datos D1.**
+   ```
+   npx wrangler d1 create zorenkatt-db
+   ```
+   Copia el `database_id` que imprime en `wrangler.toml` (**guarda el archivo antes de hacer commit**) y crea las tablas desde la carpeta del repositorio:
+   ```
+   npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
+   ```
+   El esquema es idempotente: puedes volver a aplicarlo tras cada actualización.
+4. **Bucket R2** (imágenes grandes y PDF de libros).
+   ```
+   npx wrangler r2 bucket create zorenkatt-media
+   ```
+   El enlace `MEDIA` ya está en `wrangler.toml`; crea el bucket **antes** de publicar, o el despliegue fallará. Sin R2 el panel
+   sigue funcionando, pero solo guarda imágenes pequeñas (en D1) y no sube PDF.
+5. **Secretos** (no van en ningún archivo):
+   ```
+   npx wrangler pages secret put ADMIN_TOKEN --project-name <tu-proyecto>
+   npx wrangler pages secret put HASH_SALT   --project-name <tu-proyecto>
+   ```
+   `ADMIN_TOKEN` es la contraseña de `/admin`. `HASH_SALT` es cualquier texto, para anonimizar las IP del buzón.
+   Opcionales: `TURNSTILE_SECRET` (anti-spam de Cloudflare Turnstile; la clave pública va en `guestbook.turnstileSiteKey`)
+   y la variable `AUTO_APPROVE = "1"` para publicar los mensajes sin revisarlos.
+6. **Publica.** Cada `git push` a la rama principal despliega solo. Los secretos y los enlaces nuevos se aplican en el siguiente despliegue.
+7. **Entra a `/admin`** con tu `ADMIN_TOKEN` y empieza a llenar el contenido.
+
+Con `wrangler.toml` presente, los enlaces (D1, R2) y las variables se leen de ese archivo y el panel de Cloudflare los muestra
+bloqueados; solo los secretos se gestionan desde allí o con `wrangler pages secret`.
+
+## El panel `/admin`
+
+Está en el mismo orden que la página:
+
+| Sección | Qué edita |
+| --- | --- |
+| Inicio | Frase bajo el título, línea de estado y aviso temporal. |
+| Conóceme y redes | Rol, biografía (párrafos separados por una línea en blanco), habilidades (una por línea) y tus redes con icono. |
+| Novedades | Entradas con fecha; las más nuevas salen primero. Alimentan el carrusel, `/novedades` y el RSS. |
+| Proyectos | Tarjetas con descripción, etiquetas, progreso y enlaces (`Texto \| URL \| icono`, uno por línea). El color lo decide la posición. |
+| Libros | Portada, etiquetas y PDF (R2). |
+| Galería | Imágenes con texto alternativo y leyenda; se pueden arrastrar varias a la vez. |
+| Avances | Notas de la línea de tiempo, con imagen y enlace opcionales. |
+| Buzón | Aprobar, ocultar o borrar mensajes. |
+| Versiones · Ruta · Contacto y avisos · Archivos | Historial de versiones, tablero Ahora/Próximamente/Hecho, correo de contacto y archivos subidos. |
+
+Cada sección trae una ayuda desplegable, pistas bajo los campos, vista previa al editar, borradores (el interruptor *Publicado*)
+y flechas para ordenar. Si tienes datos en `content.js`, las listas vacías ofrecen **Traer lo del archivo** para copiarlos al panel.
+Las imágenes se reducen y se pasan a WebP en el navegador antes de subirse.
+
+### Ajustes sueltos
+
+Se guardan en la tabla `ajustes`: `tagline`, `rol`, `estado_texto`, `estado_icono`, `acerca_texto`, `acerca_habilidades`,
+`aviso_texto`, `aviso_url`, `aviso_hasta`, `contact_email`, `contact_subject` y `fuente_<lista>` (`repo`, `d1` o `mezcla`).
+
+### Cargar datos en lote
+
+Si prefieres cargar datos con SQL en vez de usar el panel, escribe un archivo `.sql` con `INSERT` sobre las tablas de `schema.sql`
+y aplícalo con `wrangler d1 execute ... --file=`. Guárdalo fuera del repositorio si contiene datos personales
+(`mi-contenido.sql` está en `.gitignore`).
+
+## Buzón y mascota
+
+- Los mensajes nuevos quedan pendientes hasta que los apruebes en `/admin`. Cada visitante puede reaccionar con corazón o calavera, una sola por mensaje.
+- No se guarda la IP, solo una huella anónima para limitar el spam (un mensaje cada 30 s por persona).
+- Si algo falla (sin base de datos, en local...), el buzón vuelve al modo local y la mascota no cuenta las caricias globales.
+
+## Enlaces cortos, RSS y búsqueda
+
+- `/go/<nombre>` redirige a la red con ese nombre (`/go/github`). `_redirects` define atajos como `/discord`. Los enlaces se cambian en el panel.
+- `/novedades.xml` es el RSS de las novedades publicadas. La página también muestra un punto de "novedad nueva" que se guarda solo en el navegador.
+- **Google:** el sitio trae título, descripción, datos estructurados, `robots.txt` y `sitemap.xml`. Añade tu dominio en
+  Google Search Console (propiedad de prefijo de URL), verifícalo con la etiqueta `google-site-verification` de `index.html`,
+  envía `sitemap.xml` y pide la indexación de la página principal. Si cambias el dominio, actualízalo en `index.html`, `robots.txt` y `sitemap.xml`.
+- Analítica sin cookies: activa Web Analytics en Cloudflare y pon el token en `analyticsToken` de `content.js`.
+
+## Personalizar
+
+- **Colores:** `css/theme.css` (modo claro y oscuro). El estilo moderno está en `css/cartoon.css` y el retro en `css/retro.css`.
+- **Secciones:** la lista `sections` de `content.js` define el menú y el orden. Tipos: `updates`, `feed`, `projects`, `books`, `gallery`, `about`, `mailbox`, `cards`. Para un tipo nuevo: `CP.registerType("mi-tipo", function (sec, body) { ... })`.
+- **Calendario del widget Hoy:** `data/calendar.js` (los festivos móviles se calculan para Colombia; ajústalo a tu país).
+- **Mascota:** `js/pet.js` (poses, trucos y frases) y `css/pet.css`.
+- **Estilo retro:** se desbloquea con el código Konami, cinco toques rápidos a la mascota o `?retro` en la dirección (`classic.secret` en `content.js`).
+- **Rendimiento:** modo ligero y modo calmado desde el panel lateral; solo se animan `transform` y `opacity`, sin desenfoques.
+- **Lector de PDF:** en escritorio se abre dentro de la página; en móvil, en una pestaña nueva.
+
+## Desarrollo en local
+
+```
+npm run db:local   # crea las tablas en una base D1 local
+npm run dev        # sirve public/ con las funciones en http://127.0.0.1:8788
+npm run check      # revisa la sintaxis de todos los scripts
 ```
 
-- Los cambios se ven en menos de 60 s; con **Ctrl+Shift+R** al instante.
-- `ruta.tipo` es `ahora`, `siguiente` o `hecho`; `ajustes` guarda pares clave/valor (por ejemplo el estado actual).
-- Si D1 no responde, el sitio usa `content.js` sin errores. Los secretos viven solo en Cloudflare, nunca en el repositorio.
-- `npm run db:local` y `npm run dev` preparan y arrancan todo en local.
+Para probar `/admin` en local crea un archivo `.dev.vars` con `ADMIN_TOKEN=lo-que-quieras` (ya está en `.gitignore`).
 
-### Proyectos, redes y versiones (v4.2)
-Tres tablas nuevas guardan lo que antes vivía en `data/content.js`: `proyectos`, `redes` y `versiones`
-(más el ajuste `rol`). Si una tabla tiene filas, **manda D1** y se ignora la lista del archivo; si está vacía,
-el sitio usa `data/content.js`. Las fuentes `fuente_proyectos`, `fuente_redes` y `fuente_versiones` pueden valer
-`repo` (solo el archivo), `d1` (solo la base) o, solo en proyectos, `mezcla` (por identificador).
-- **Proyectos:** el color de la tarjeta lo pone la página (paleta fija por posición). Los enlaces se escriben una línea
-  por enlace: `Texto | URL | icono`. El identificador se genera solo a partir del título.
-- **Redes:** nombre, URL, icono y una nota opcional. Solo se aceptan enlaces `https://`, `/`, `#` o `mailto:`.
-- **Versiones:** `detalle` lleva una línea por punto (`V4 | Descripción`).
-- `datos-iniciales.sql` (opcional) rellena redes, el proyecto de la página y la versión V4 si esas tablas están vacías.
-  Aplícalo después de `schema.sql`; se puede repetir sin duplicar nada.
+## Seguridad
 
-### Fuentes del contenido
+- `/admin` y su API exigen `ADMIN_TOKEN`; sin él, el panel queda desactivado. Los textos del buzón se escapan al mostrarse.
+- `_headers` define la política de seguridad de contenido, impide incrustar la página en otras y fija la caché. Si añades un
+  servicio externo (script o iframe), tendrás que permitirlo ahí.
+- El buzón limita la frecuencia por IP anonimizada (hash con `HASH_SALT`).
 
-En `public/data/content.js`, `fuentes` indica de dónde sale cada dato: `"repo"` (el propio archivo) o `"d1"` (la base de datos de Cloudflare, por defecto). Durante la 3.7 las novedades, la ruta y el estado están en `"repo"`; cuando salga la versión completa se cambia a `"d1"` para editarlos desde el panel de Cloudflare. El correo para mensajes importantes se activa con `contact.email`.
+## Historial
 
-## Menú, modo ligero y móvil
-
-- El menú lateral agrupa los ajustes en secciones plegables; el dock inferior existe solo en móvil.
-- **Modo ligero:** automático en pantallas estrechas, con ahorro de datos o poco hardware; se cambia en *Animaciones y rendimiento*. Reduce partículas y efectos.
-- **Reducir animaciones:** se activa solo si el sistema lo pide.
-- El estilo Retro y el juego se cargan solo al usarse.
-
-## Buzón real y caricias globales (funciones + D1)
-
-Una sola vez:
-
-```
-npx wrangler d1 create zorenkatt-db                                  # copia el database_id en wrangler.toml
-npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql      # crea las tablas
-```
-
-Luego, en el proyecto de Pages: **Settings → Bindings → D1** → variable `DB` apuntando a la base `zorenkatt-db` (producción y vista previa). En **Settings → Variables and Secrets** crea:
-
-| Nombre | Para qué | Obligatorio |
-|---|---|---|
-| `ADMIN_TOKEN` | contraseña del panel `/admin` | sí, para moderar |
-| `TURNSTILE_SECRET` | clave secreta de Cloudflare Turnstile (anti-spam) | no |
-| `HASH_SALT` | texto cualquiera para anonimizar las IP | no |
-| `AUTO_APPROVE` = `1` | publicar los mensajes sin revisarlos | no |
-
-- **Moderar:** entra a `/admin`, escribe tu `ADMIN_TOKEN` y aprueba, oculta o borra. Los mensajes nuevos quedan pendientes hasta que los apruebes.
-- **Turnstile:** crea un widget en Cloudflare (Turnstile), pon la clave pública en `guestbook.turnstileSiteKey` de `content.js` y la secreta en `TURNSTILE_SECRET`.
-- **Privacidad:** no se guarda la IP, solo una huella anónima para limitar el spam (un mensaje cada 30 s por persona).
-- **Si algo falla** (sin base de datos, en local…), el buzón vuelve solo al modo local y la mascota simplemente no cuenta las caricias globales.
-
-## Enlaces cortos, redes e instalación
-
-- `public/_redirects`: `/discord`, `/github`, `/youtube`, `/tiktok`, `/instagram`, `/facebook`, `/x`, `/steam` y `/redes`.
-- `/links`: página con todas las redes (sale de `social` en `content.js`, así que se actualiza sola).
-- La página se puede **instalar** como app (manifest + service worker) y abre sin conexión con lo último que viste. Para desactivar el service worker al probar, añade `?nosw`.
-- Analítica sin cookies: activa **Web Analytics** en Cloudflare y, si quieres, pon el token en `analyticsToken` de `content.js`.
-
-## Seguridad y caché
-
-`public/_headers` define una política de seguridad de contenido (CSP), `nosniff`, `Referrer-Policy`, etc. Si algún día añades un servicio externo (por ejemplo, otro script o iframe), tendrás que permitirlo ahí. El código se revalida siempre y las fuentes se guardan un año.
-
-## Lector de PDF
-
-En escritorio se abre dentro de la página. En móvil el PDF incrustado funciona mal, así que se abre en una pestaña nueva.
-
-## Reacciones del buzón
-Cada mensaje publicado tiene dos reacciones: corazón (positiva) y calavera (negativa). Cada visitante puede elegir **una sola** por mensaje; al tocar la otra se cambia, y al volver a tocar la suya se quita. Se guardan en D1 (tabla `guestbook_reacts`, endpoint `/api/reactions`).
-
-Si ya tenías la base creada antes de la v4.0.2, aplica de nuevo el esquema (es seguro repetirlo, todo usa `IF NOT EXISTS`):
-```
-npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql
-```
-Sin esa tabla el sitio sigue funcionando: las reacciones solo quedan guardadas en el navegador de quien las usa.
+`CHANGELOG.md` guarda todos los cambios. Versiones anteriores del sitio: V1 en pixel art (Neocities), V2 renovada, V3 con
+Material Design sobre Cloudflare y V4 con los dos estilos de dibujos animados, panel y contenido en Cloudflare.

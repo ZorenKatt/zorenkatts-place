@@ -1,4 +1,4 @@
-/* Zoren's Place - Extras 2: mas vida para la mascota, menu contextual y desplegable de redes */
+/* Extras: chistes y reacciones de la mascota, menú contextual y desplegable de redes. */
 (function () {
   "use strict";
   var CP = window.CP || {}, root = document.documentElement;

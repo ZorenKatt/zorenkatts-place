@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Slider (carrusel)
-   - Desliza con el dedo, arrastra con el ratón o usa flechas/puntos
-   - Reproducción automática con pausa (al pasar el cursor, tocar o con el botón)
-   - Teclado: ← → en el slider
-   ========================================================== */
+/* Carrusel de novedades: arrastre, flechas, puntos y reproducción automática con pausa. */
 (function () {
   "use strict";
   var CP = window.CP;

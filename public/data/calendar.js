@@ -1,15 +1,8 @@
-/* ==========================================================
-   Zoren's Place — CALENDARIO DE FECHAS ESPECIALES
-   Alimenta el widget "Hoy" del inicio (pestañas Mes y Pronto).
-   No cambia colores ni decoración: solo marca fechas y las explica.
-
-   Cómo editarlo:
-   - FIJAS: fechas que cada año caen el mismo día. [mes, día, nombre, tipo, icono]
-   - Los festivos móviles de Colombia (ley Emiliani, Semana Santa...) se calculan solos.
-   - Tipos: "festivo" (festivo en Colombia), "fecha" (fecha conmemorativa),
-            "personal" (de la página o de Zoren).
-   - Los iconos son nombres del sprite (por ejemplo "celebration", "cake", "pets").
-   ========================================================== */
+/* Calendario de fechas especiales del widget "Hoy" del inicio (pestañas Mes y Pronto).
+   FIJAS: fechas que caen cada año el mismo día: [mes, día, nombre, tipo, icono].
+   Tipos: "festivo" (festivo del país), "fecha" (conmemorativa), "personal" (tuya o de la página).
+   Los festivos móviles de Colombia (ley Emiliani, Semana Santa...) se calculan solos; ajusta esa parte a tu país.
+   Ejemplo de fecha personal:  [3, 14, "Aniversario de mi página", "personal", "celebration"], */
 (function () {
   "use strict";
 
@@ -26,7 +19,6 @@
     [5, 21, "Día de la Afrocolombianidad", "fecha", "groups"],
     [6, 5, "Día del Medio Ambiente", "fecha", "park"],
     [6, 21, "Día de la Música", "fecha", "music_note"],
-    [6, 23, "Aniversario de la página (2025)", "personal", "celebration"],
     [6, 28, "Día del Orgullo", "fecha", "favorite"],
     [6, 29, "San Pedro y San Pablo", "festivo", "stars"],
     [7, 20, "Día de la Independencia de Colombia", "festivo", "flag"],
@@ -34,10 +26,8 @@
     [8, 8, "Día Internacional del Gato", "fecha", "pets"],
     [8, 15, "Asunción de la Virgen", "festivo", "stars"],
     [8, 26, "Día Internacional del Perro", "fecha", "pets"],
-    [8, 30, "Un día para recordar", "personal", "favorite"],
     [9, 13, "Día del Programador", "fecha", "code"],
     [10, 12, "Día de la Diversidad Étnica y Cultural", "festivo", "groups"],
-    [10, 29, "Cumpleaños de Zoren", "personal", "cake"],
     [10, 31, "Halloween (Día de las Brujas)", "fecha", "celebration"],
     [11, 1, "Todos los Santos", "festivo", "stars"],
     [11, 11, "Independencia de Cartagena", "festivo", "flag"],

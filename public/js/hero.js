@@ -1,10 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Inicio
-   - Tarjeta "Hoy": reloj (toca la hora para cambiar 12/24 h), fecha, evento del dia,
-     pestanas Hoy / Mes (calendario con fechas especiales) / Pronto (próximas fechas).
-   - Fila "Explora": atajos a cada seccion.
-   Todo sale de data/content.js y data/calendar.js.
-   ========================================================== */
+/* Inicio: tarjeta Hoy (reloj, fecha y calendario de data/calendar.js) y fila Explora con atajos a cada sección. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE;

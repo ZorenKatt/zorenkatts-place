@@ -1,8 +1,4 @@
-/* ==========================================================
-   Zoren's Place — LA MASCOTA (ver js/pet.js)
-   Un gatito fijo en el borde inferior de la pantalla.
-   Poses: sit (sentado) · walk (caminando) · sleep (dormido) · held (en el aire)
-   ========================================================== */
+/* La mascota (ver js/pet.js). Poses: sit, walk, sleep, held. */
 .pet {
   --pw: 108px;
   position: fixed; left: 0; bottom: calc(4px + var(--pet-lift, 0px)); z-index: 38; transition: bottom 0.5s var(--ease, ease); width: var(--pw); height: calc(var(--pw) * 56 / 72);

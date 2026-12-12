@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Dock fijo + tonos por sección + paleta de la tarjeta «Hoy»
-   Los colores salen SIEMPRE de la paleta activa (Material 3: primario,
-   terciario y secundario), así que cambian con el tema y la
-   paleta elegida.
-   ========================================================== */
+/* Dock fijo y tonos por sección. Los colores salen de la paleta activa (theme.css). */
 
 
 /* ---------- Dock ---------- */

@@ -1,13 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Secciones
-   Registro de tipos de sección + los tipos básicos:
-   updates (slider), projects, gallery, mailbox.
-   Los tipos libros / avances / tarjetas están en library.js.
-
-   Para inventar un tipo nuevo:
-     CP.registerType("mi-tipo", function (sec, body) { body.innerHTML = "..."; });
-   y úsalo en data/content.js:  { id: "x", type: "mi-tipo", ... }
-   ========================================================== */
+/* Registro de tipos de sección (updates, projects, gallery, mailbox). Para uno nuevo: CP.registerType("mi-tipo", function (sec, body) { ... }) y úsalo en SITE.sections. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE;

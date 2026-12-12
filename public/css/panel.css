@@ -1,11 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Panel lateral (botón de las tres líneas)
-   Tres pestañas: Ajustes · Explorar · Tú. Dentro de cada una, los grupos se despliegan
-   al tocarlos (acordeón), así que no hay opciones amontonadas ni apiladas.
-   Los interruptores (tema, temporada, mascota, animaciones, modo ligero, versión) viven aquí.
-   Mismo lenguaje visual en las dos versiones: Material (redondo y suave)
-   en la moderna, bloques de borde duro en la clásica.
-   ========================================================== */
+/* Panel lateral: pestañas, acordeones e interruptores. */
 .drawer { width: min(400px, 92vw); padding: 14px 12px 12px; overflow: hidden; --hc-bg: var(--surface-container-low); --hc-fg: var(--on-surface); --hc-mut: var(--on-surface-variant); }
 .drawer-head { padding: 2px 4px 10px 12px; }
 

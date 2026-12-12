@@ -1,10 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Estilo retro (dibujos animados de los anos 20)
-   Parte de la misma base cartoon del estilo moderno (cartoon.css): conserva sus
-   contornos y sombras duras, pero con papel crema, tinta negra y un rojo
-   desvaido, marcos dobles, tipografia de cartel (Limelight), grano de pelicula
-   y animaciones "a saltos" (steps). Se carga solo cuando esta desbloqueado y activo.
-   ========================================================== */
+/* Estilo retro (dibujos animados de los años 20). Se carga solo cuando está desbloqueado y activo. */
 @font-face { font-family: "Limelight"; src: url("../assets/fonts/limelight-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 
 html[data-tema="retro"] {

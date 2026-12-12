@@ -1,15 +1,4 @@
-/* ==========================================================
-   Zoren's Place — La mascota
-   Un gatito que pasea por el borde inferior de la página:
-   se sienta, camina, se duerme y se deja acariciar.
-   - Clic / toque / Enter: acariciarlo (corazones y maullidos)
-   - Arrastrar: cogerlo en el aire; al soltarlo, cae y rebota
-   - Si estás quieto, se duerme (tócalo para despertarlo)
-   - Versión moderna: vectorial. Versión clásica: pixel art.
-   - Se apaga desde el interruptor del pie de página.
-   Ambos dibujos salen de la MISMA lista de formas (abajo): el vector
-   las pinta tal cual y el pixel art las convierte en cuadritos.
-   ========================================================== */
+/* Mascota: gato que pasea, se duerme y se deja acariciar o arrastrar. Se apaga desde el pie de página. */
 (function () {
   "use strict";
   var CP = window.CP, root = document.documentElement;
@@ -217,7 +206,7 @@
   }
   window.addEventListener("pagehide", function () { flush(true); });
   document.addEventListener("visibilitychange", function () { if (document.hidden) flush(true); });
-  var PURRS = ["¿Violín o chelo? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
+  var PURRS = ["¿Me rascas detrás de la oreja? Mrrp.", " Mrr-mrr-mrrr", "¡Prrr…!", "Mrrp.", "¡Miau!", "Más, por favor.", "Prrrrr…", "Ahí, ahí.", "¡Hola, humano!", "Esto es vida."];
   function petIt() {
     lastTouch = performance.now();
     count++;

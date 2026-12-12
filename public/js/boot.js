@@ -1,8 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Arranque
-   Construye el menú, el drawer, las secciones y el pie de página
-   a partir de data/content.js. No necesitas tocar este archivo.
-   ========================================================== */
+/* Arranque: construye menú, secciones y pie a partir de SITE (data/content.js + panel). No hace falta tocarlo. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE;

@@ -1,4 +1,4 @@
-// API del panel /admin: leer y editar el contenido vivo (novedades, avances, galería, libros, ruta, ajustes).
+// API del panel /admin: leer y editar el contenido vivo (novedades, avances, galería, libros, proyectos, redes, versiones, ruta, ajustes).
 //   GET  /api/admin/data?t=resumen|ajustes|<tabla>
 //   POST /api/admin/data  {t, op, ...}
 //        op: save {row} · delete {id} · reorder {ids} · publish {ids, value} · import {rows} · settings {values}

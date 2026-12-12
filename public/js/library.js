@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Biblioteca de secciones
-   - books: libros con lector de PDF integrado
-   - feed:  avances en línea de tiempo
-   - cards: tarjetas genéricas (para lo que vaya saliendo)
-   ========================================================== */
+/* Tipos de sección books (libros con lector de PDF), feed (avances) y cards (tarjetas genéricas). */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE;

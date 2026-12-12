@@ -1,8 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Aviso temporal (se edita en /admin > Ajustes)
-   Un banner cerrable arriba del sitio. Se oculta solo despues de la fecha indicada
-   y no vuelve a salir en el mismo navegador si lo cierras (hasta que cambie el texto).
-   ========================================================== */
+/* Aviso temporal: banner cerrable arriba del sitio. Se edita en el panel (Inicio). Se oculta solo tras la fecha indicada. */
 (function () {
   "use strict";
   var S = window.SITE, a = S && S.aviso;

@@ -1,8 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Cielo (día/noche)
-   Crea la capa #sky: sol con rayos y nubes de día; luna con ondas,
-   estrellas y estrella fugaz de noche. Los estilos viven en css/sky.css.
-   ========================================================== */
+/* Cielo día/noche (capa #sky). Los estilos están en css/sky.css. */
 (function () {
   "use strict";
   var root = document.documentElement;

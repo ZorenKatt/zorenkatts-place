@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Núcleo
-   Utilidades, tema claro/oscuro, menú lateral, navegación con
-   indicador deslizante, ripple, aparición al hacer scroll, FAB
-   y snackbar.
-   ========================================================== */
+/* Núcleo: utilidades (CP), tema claro/oscuro, menú lateral, navegación, ripple, aparición al hacer scroll, FAB y avisos. */
 (function () {
   "use strict";
 

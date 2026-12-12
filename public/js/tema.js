@@ -1,10 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Estilo de la pagina
-   Hay dos: el moderno (cartoon 2D) y el retro (dibujos animados de los anos 20),
-   que usa la misma base y la decora. El retro es secreto: se desbloquea con el
-   codigo Konami o con 5 toques rapidos a la mascota (?retro en la direccion
-   tambien sirve) y entonces aparece un interruptor en Apariencia.
-   ========================================================== */
+/* Estilo de la página: moderno o retro (secreto: código Konami, 5 toques a la mascota o ?retro). */
 (function () {
   "use strict";
   var CP = window.CP, root = document.documentElement;

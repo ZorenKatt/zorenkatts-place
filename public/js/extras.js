@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Extras pequeños
-   - El título de la pestaña te llama cuando te vas
-   - Pausa las animaciones de lo que no se ve (rendimiento)
-   - Analítica de Cloudflare (opcional), limpieza de la app instalable antigua y aviso de novedades nuevas
-   ========================================================== */
+/* Extras pequeños: título de pestaña, pausa de animaciones fuera de pantalla, analítica opcional, limpieza de la app instalable antigua y punto de novedad nueva. */
 (function () {
   "use strict";
   var CP = window.CP;

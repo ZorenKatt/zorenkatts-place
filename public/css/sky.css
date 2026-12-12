@@ -1,12 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Cielo (dia y noche)
-   Moderno: dibujo animado de los 2010 (nubes redondeadas con panza, aves de
-   trazo simple, sol con rayos, luna con crateres, estrellas). Dia = naranjas
-   calidos; noche = violetas profundos.
-   Retro: ilustracion de los anos 20 (nubes con lobulos y lineas, aves en
-   silueta, sol art deco, luna con cara) sobre papel con grano.
-   Todo se anima con transform y opacity. Sin desenfoques ni mascaras.
-   ========================================================== */
+/* Cielo día/noche del estilo moderno y del retro. Solo transform y opacity. */
 #sky {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
   --sk-day: #ffd0a0; --sk-day2: #fff1de; --sk-night: #2b1f66; --sk-night2: #5a47ab;

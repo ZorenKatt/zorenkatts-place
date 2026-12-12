@@ -199,10 +199,10 @@
       { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "link" },
       { k: "nota", l: "Nota (opcional)", t: "text", max: 200, hint: "Texto extra bajo el nombre. Ejemplo: tu usuario." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
-      help: "Los enlaces a tus redes salen en Conóceme y en la página de enlaces. Usa las flechas para ordenarlos.",
+      help: "Los enlaces a tus redes salen en Conóceme y en la página de enlaces. Usa las flechas para ordenarlos. Cada red tiene además un enlace corto /go/nombre (por ejemplo /go/github) que redirige a su URL.",
       order: 1,
       preview: function (d) { return pv(d.icono || "link", d.nombre || "Nombre de la red", d.nota || d.url || "", []); },
-      title: function (r) { return r.nombre; }, sub: function (r) { return r.nota || r.url; }, meta: function (r) { return [r.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 38)]; } },
+      title: function (r) { return r.nombre; }, sub: function (r) { return r.nota || r.url; }, meta: function (r) { return [r.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 38), "/go/" + slug(r.nombre)]; } },
     versiones: { label: "Versiones", one: "versión", icon: "label", fields: [
       { k: "version", l: "Versión", t: "text", req: 1, max: 12, hint: "Ejemplo: V4." },
       { k: "nombre", l: "Nombre", t: "text", req: 1, max: 100, hint: "Ejemplo: Rediseño total." },

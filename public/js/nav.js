@@ -1,5 +1,4 @@
-/* Zoren's Place — navegación: enlace vivo a la sección, título de pestaña, botón atrás cierra el panel,
-   gesto desde el borde, «copiar enlace» en los títulos, ?p=proyecto y avisos de conexión. */
+/* Navegación: hash y título según la sección, botón atrás cierra el panel, gesto desde el borde, copiar enlace de los títulos y ?p=proyecto. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE; if (!CP || !S) return;

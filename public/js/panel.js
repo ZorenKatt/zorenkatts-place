@@ -1,9 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Panel lateral (botón de las tres líneas)
-   Tres pestañas: Ajustes (accesos rápidos y grupos plegables) · Explorar (buscador + lo último) · Tú (caricias y logros).
-   Los grupos se despliegan al tocarlos: nada aparece hasta que lo pides. También los atajos de teclado.
-   Todo sale de data/content.js.
-   ========================================================== */
+/* Panel lateral (botón de las tres líneas): ajustes, buscador, estadísticas y logros, atajos de teclado. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE, root = document.documentElement;

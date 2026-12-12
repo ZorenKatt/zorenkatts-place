@@ -1,13 +1,4 @@
-/* ==========================================================
-   Zoren's Place — Buzón de mensajes
-   1) Con Cloudflare (Pages Functions + D1, ver README): los mensajes se guardan
-      en el servidor, se revisan antes de publicarse y los aprobados se ven aquí.
-      Es el modo normal en producción (SITE.guestbook.api = "/api/guestbook").
-   2) Si SITE.guestbook.endpoint tiene una URL (p. ej. Formspree), el mensaje
-      se envía ahí y te llega a ti.
-   3) Si no hay nada de lo anterior (por ejemplo, probando en local), los
-      mensajes se guardan solo en el navegador de quien los escribe.
-   ========================================================== */
+/* Buzón: envía y muestra mensajes (SITE.guestbook.api, ver functions/api/guestbook.js). Tablón en bucle con pausa, reacciones y moderación desde el panel. */
 (function () {
   "use strict";
   var CP = window.CP, $ = CP.$, esc = CP.esc;

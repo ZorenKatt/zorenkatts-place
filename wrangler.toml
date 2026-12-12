@@ -10,6 +10,12 @@ binding = "DB"
 database_name = "zorenkatt-db"
 database_id = "441fda87-a1ef-4a32-abae-808d2a77e468"
 
+# Bucket R2 para las imágenes y PDF que subes desde /admin. Créalo antes con:
+#   npx wrangler r2 bucket create zorenkatt-media
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "zorenkatt-media"
+
 # Secretos (no van en este archivo; se crean en el panel o con `wrangler pages secret put`):
 #   ADMIN_TOKEN       contraseña para /admin (moderar mensajes)
 #   TURNSTILE_SECRET  clave secreta de Cloudflare Turnstile (opcional, anti-spam)

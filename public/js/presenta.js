@@ -1,8 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Presentacion del inicio
-   La biografia completa vive en una mini ventana (boton "Conoceme" del inicio).
-   CP.openBio() la abre desde cualquier parte (buscador, #acerca-bio).
-   ========================================================== */
+/* Ventana "Conóceme" del inicio (SITE.bio, skills y social). CP.openBio() la abre desde cualquier parte. */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE, $ = CP.$, esc = CP.esc, icon = CP.icon;

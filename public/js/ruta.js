@@ -1,4 +1,4 @@
-/* Zoren's Place — menú de versiones de la página (V1 a V4), dentro de Avances */
+/* Menú de versiones de la página, dentro de Avances (SITE.ruta.versions). */
 (function () {
   "use strict";
   var CP = window.CP, S = window.SITE; if (!CP || !S) return;

@@ -1,10 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Menu de bienvenida (primera visita)
-   Deja elegir tema, modo claro/oscuro, animaciones
-   y tamano del texto. Reusa los controles del panel, asi la logica vive en un
-   solo lugar. Se guarda en localStorage (cp-onboard) y se puede reabrir desde
-   el panel, en Apariencia.
-   ========================================================== */
+/* Menú de bienvenida de la primera visita: tema, modo, animaciones y tamaño de texto. Se guarda en localStorage. */
 (function () {
   "use strict";
   var CP = window.CP, root = document.documentElement, dlg = null;

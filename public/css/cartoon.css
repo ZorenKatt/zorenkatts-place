@@ -1,11 +1,4 @@
-/* ==========================================================
-   Zoren's Place - Estilo moderno: dibujos animados planos de los 2010
-   (la escuela de Steven Universe, Hora de Aventura o Gravity Falls): formas
-   redondeadas y simples, colores suaves con buen contraste, casi sin contornos
-   y una "repisa" de color solido en vez de sombras difusas.
-   El estilo retro (css/retro.css) lo redibuja entero con otro lenguaje.
-   Solo anima transform y opacity. Respeta html.lite, html.calm y reduced-motion.
-   ========================================================== */
+/* Estilo moderno: dibujos animados planos de los 2010 (formas redondeadas, colores suaves, repisa de color sólido). Solo anima transform y opacity; respeta html.lite, html.calm y reduced-motion. */
 @font-face { font-family: "Londrina Solid"; src: url("../assets/fonts/londrina-solid-latin-400-normal.woff2") format("woff2"); font-weight: 100 600; font-display: swap; size-adjust: 112%; }
 @font-face { font-family: "Londrina Solid"; src: url("../assets/fonts/londrina-solid-latin-900-normal.woff2") format("woff2"); font-weight: 700 900; font-display: swap; size-adjust: 112%; }
 @font-face { font-family: "Fredoka"; src: url("../assets/fonts/fredoka-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }

@@ -1,10 +1,10 @@
-# Enlaces cortos: zorenkatt.pages.dev/discord, /github, ...
-/discord    https://discord.gg/8v8NRPVcVD                 302
-/github     https://github.com/ZorenKatt                   302
-/youtube    https://www.youtube.com/@gatocopy/            302
-/tiktok     https://www.tiktok.com/@zorenkatt/             302
-/instagram  https://www.instagram.com/alexander_jerrard/  302
-/facebook   https://www.facebook.com/GatoCopy/            302
-/x          https://x.com/_copygato/                      302
-/steam      https://steamcommunity.com/id/zorenkatt/       302
-/redes      /links                                        302
+# Enlaces cortos: /discord, /github... apuntan a /go/<nombre>, que lee el enlace desde el panel (Conóceme y redes).
+/github     /go/github     302
+/discord    /go/discord    302
+/youtube    /go/youtube    302
+/tiktok     /go/tiktok     302
+/instagram  /go/instagram  302
+/threads    /go/threads    302
+/facebook   /go/facebook   302
+/steam      /go/steam      302
+/redes      /links         302
