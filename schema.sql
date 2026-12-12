@@ -165,3 +165,10 @@ CREATE TABLE IF NOT EXISTS versiones (
   orden      INTEGER NOT NULL DEFAULT 0,             -- menor = primero (las más nuevas arriba)
   publicado  INTEGER NOT NULL DEFAULT 1
 );
+
+-- Intentos fallidos de entrada al panel (límite: 8 cada 15 minutos por visitante). Se limpia sola.
+CREATE TABLE IF NOT EXISTS login_fallos (
+  ip_hash TEXT    NOT NULL,
+  t       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_login_fallos ON login_fallos (ip_hash, t);

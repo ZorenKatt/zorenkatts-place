@@ -1,5 +1,10 @@
 # Historial de cambios — Zoren's Place
 
+## v4.6.0
+- **Respaldo desde el panel (Resumen):** "Descargar respaldo" guarda en un archivo JSON todas las listas, los ajustes, el buzón y la lista de archivos. "Restaurar desde archivo" lo devuelve al panel: valida el archivo, descarga antes una copia de lo actual y pide confirmación. Los archivos de R2 no viajan en el respaldo, solo se recuerdan.
+- **Límite de intentos en el panel:** 8 contraseñas incorrectas en 15 minutos bloquean la entrada desde esa conexión (error 429) durante ese tiempo. Se guarda un hash anónimo en la tabla `login_fallos`, que se limpia sola.
+- Instrucciones de R2 del Resumen actualizadas (bucket `zorenkatt-media`, enlace en `wrangler.toml`).
+
 ## v4.5.0
 - **El repositorio ahora es una plantilla:** `data/content.js` solo trae textos de guía (formato de la biografía, habilidades, listas) y el enlace a GitHub. Redes, biografía, novedades, libros y proyectos se escriben desde el panel y viven en Cloudflare. Se quitan del repositorio el SQL de carga de datos y su generador, y tres fechas personales del calendario.
 - **Enlaces cortos desde el panel:** `/go/<nombre>` redirige a la red con ese nombre (tabla de redes); `/discord`, `/github`... apuntan ahí.

@@ -1,11 +1,27 @@
 // Utilidades del panel /admin: protección, esquema de la base de datos y tablas editables.
-import { json, clean, isAdmin } from "./util.js";
+import { json, clean, isAdmin, ipHash } from "./util.js";
 
-export function guard(request, env) {
+/* Acceso al panel: contraseña correcta y, además, límite de intentos fallidos por IP anonimizada
+   (MAX_FALLOS en VENTANA_MS; pasado el límite se responde 429 aunque la contraseña sea buena). */
+const MAX_FALLOS = 8, VENTANA_MS = 15 * 60 * 1000;
+export async function guard(request, env) {
   const ok = isAdmin(request, env);
   if (ok === null) return json({ ok: false, error: "admin-disabled" }, 503);
-  if (!ok) return json({ ok: false, error: "unauthorized" }, 401);
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
+  await ensureSchema(env);
+  const ip = await ipHash(request, env), ahora = Date.now();
+  const f = await env.DB.prepare("SELECT COUNT(*) AS n, MIN(t) AS desde FROM login_fallos WHERE ip_hash = ? AND t > ?").bind(ip, ahora - VENTANA_MS).first();
+  if (f && f.n >= MAX_FALLOS) {
+    const espera = Math.max(1, Math.ceil((f.desde + VENTANA_MS - ahora) / 1000));
+    return json({ ok: false, error: "too-many", retry: espera }, 429, { "Retry-After": String(espera) });
+  }
+  if (!ok) {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO login_fallos (ip_hash, t) VALUES (?, ?)").bind(ip, ahora),
+      env.DB.prepare("DELETE FROM login_fallos WHERE t < ?").bind(ahora - 24 * 3600 * 1000)
+    ]);
+    return json({ ok: false, error: "unauthorized" }, 401);
+  }
   return null;
 }
 
@@ -15,6 +31,8 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS avances (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, titulo TEXT, texto TEXT NOT NULL, etiqueta TEXT, proyecto TEXT, imagen TEXT, imagen_alt TEXT, enlace_texto TEXT, enlace_url TEXT, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS ruta (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL CHECK (tipo IN ('ahora','siguiente','hecho')), texto TEXT NOT NULL, progreso INTEGER NOT NULL DEFAULT 0, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS login_fallos (ip_hash TEXT NOT NULL, t INTEGER NOT NULL)`,
+  `CREATE INDEX IF NOT EXISTS idx_login_fallos ON login_fallos (ip_hash, t)`,
   `CREATE TABLE IF NOT EXISTS galeria (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', leyenda TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS libros (id INTEGER PRIMARY KEY AUTOINCREMENT, slug TEXT NOT NULL DEFAULT '', titulo TEXT NOT NULL, subtitulo TEXT NOT NULL DEFAULT '', descripcion TEXT NOT NULL DEFAULT '', estado TEXT NOT NULL DEFAULT '', anio INTEGER, etiquetas TEXT NOT NULL DEFAULT '', portada TEXT NOT NULL DEFAULT '', archivo TEXT NOT NULL DEFAULT '', paginas INTEGER, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS archivos (id INTEGER PRIMARY KEY AUTOINCREMENT, nombre TEXT NOT NULL, tipo TEXT NOT NULL, tam INTEGER NOT NULL DEFAULT 0, creado INTEGER NOT NULL, almacen TEXT NOT NULL DEFAULT 'd1', clave TEXT, datos TEXT)`,

@@ -67,7 +67,7 @@
     }).catch(function () { return { ok: false, error: "network", _status: 0 }; });
   }
   function errText(d) {
-    var m = { "admin-disabled": "El panel está desactivado: falta el secreto ADMIN_TOKEN en Cloudflare.", "no-db": "No hay base de datos D1 enlazada (binding DB).", network: "No se pudo conectar. Revisa tu internet.", "too-big": "El archivo es demasiado grande para este almacenamiento.", "pdf-needs-r2": "Los PDF necesitan un bucket R2 (MEDIA). Mientras tanto pega un enlace.", "bad-type": "Tipo de archivo no permitido (usa PNG, JPG, WebP, GIF, AVIF o PDF)." };
+    var m = { "admin-disabled": "El panel está desactivado: falta el secreto ADMIN_TOKEN en Cloudflare.", "no-db": "No hay base de datos D1 enlazada (binding DB).", network: "No se pudo conectar. Revisa tu internet.", "too-big": "El archivo es demasiado grande para este almacenamiento.", "pdf-needs-r2": "Los PDF necesitan un bucket R2 (MEDIA). Mientras tanto pega un enlace.", "too-many": "Demasiados intentos fallidos. Espera unos 15 minutos y vuelve a probar.", "need-confirm": "Falta confirmar la restauración.", "bad-backup": "Ese archivo no es un respaldo válido de este sitio.", "bad-type": "Tipo de archivo no permitido (usa PNG, JPG, WebP, GIF, AVIF o PDF)." };
     return m[d && d.error] || ("No se pudo completar (" + ((d && d.error) || "error") + ")");
   }
 
@@ -441,12 +441,50 @@
       var st = h("div", { class: "card flat" });
       if (d.almacen === "r2") st.append(h("span", { class: "pill ok", text: "R2 conectado" }), h("p", { class: "muted small", style: "margin-top:8px", text: "Puedes subir imágenes grandes y PDF de hasta 40 MB." }));
       else st.append(h("span", { class: "pill warn", text: "Solo D1" }), h("p", { class: "muted small", style: "margin:8px 0 4px", text: "Sin R2 solo se guardan imágenes de hasta 900 KB (se reducen solas). Para subir PDF de libros:" }),
-        h("ol", { class: "steps" }, h("li", {}, "Cloudflare > R2 > crea un bucket (por ejemplo copys-media)."), h("li", {}, "Pages > zorenkatt > Settings > Functions > R2 bucket bindings."), h("li", {}, "Variable ", h("code", { text: "MEDIA" }), " y elige el bucket; vuelve a desplegar.")),
-        h("p", { class: "muted small", style: "margin-top:8px", text: "Mientras tanto puedes pegar un enlace externo al PDF o subirlo al repositorio en assets/books/." }));
+        h("ol", { class: "steps" }, h("li", {}, "Cloudflare > R2 > crea el bucket zorenkatt-media."), h("li", {}, "Comprueba que wrangler.toml tiene el binding ", h("code", { text: "MEDIA" }), " con ese nombre."), h("li", {}, "Sube los cambios a GitHub para que se vuelva a desplegar.")),
+        h("p", { class: "muted small", style: "margin-top:8px", text: "Mientras tanto puedes pegar un enlace externo al PDF." }));
       stack.appendChild(st);
+
+      stack.appendChild(h("div", { class: "sect-title" }, ic("download"), "Respaldo"));
+      stack.appendChild(respaldoCard());
       V.appendChild(stack);
     });
   };
+  function respaldoCard() {
+    var file = h("input", { type: "file", accept: "application/json,.json", hidden: true });
+    function bajar() {
+      return api("/api/admin/data?t=export").then(function (d) {
+        if (d.ok === false || !d.tablas) { toast(errText(d), "err"); return false; }
+        delete d._status;
+        var a = h("a", { href: URL.createObjectURL(new Blob([JSON.stringify(d, null, 1)], { type: "application/json" })), download: "zoren-respaldo-" + new Date().toISOString().slice(0, 10) + ".json" });
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+        toast("Respaldo descargado"); return true;
+      });
+    }
+    file.addEventListener("change", function () {
+      var f = file.files[0]; file.value = ""; if (!f) return;
+      f.text().then(function (t) {
+        var b; try { b = JSON.parse(t); } catch (e) { return toast("El archivo no se puede leer.", "err"); }
+        if (!b || b.formato !== "zorens-place-respaldo" || !b.tablas) return toast(errText({ error: "bad-backup" }), "err");
+        var n = Object.keys(b.tablas).map(function (k) { return k + ": " + (b.tablas[k] || []).length; }).join(", ");
+        confirmDlg("Restaurar respaldo", "Creado el " + String(b.creado || "").slice(0, 10) + ". Contiene " + n + ". Esto reemplaza todo el contenido actual del panel. Antes se descargará una copia de lo actual.", "Restaurar", true).then(function (ok) {
+          if (!ok) return;
+          bajar().then(function (hecho) {
+            if (!hecho) return;
+            api("/api/admin/data", { method: "POST", json: { t: "respaldo", op: "restore", backup: b, confirmar: true } }).then(function (r) {
+              if (!r.ok) return toast(errText(r), "err");
+              toast("Restaurado"); loadMeta(); go("resumen");
+            });
+          });
+        });
+      });
+    });
+    return h("div", { class: "card flat" },
+      h("p", { class: "muted small", text: "Descarga todo lo que editas en el panel (listas, textos, ajustes, buzón y la lista de archivos) en un solo archivo. Las imágenes y PDF siguen en R2; el respaldo solo recuerda cuáles son." }),
+      h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:8px" },
+        btn("Descargar respaldo", { cls: "tonal", icon: "download", on: bajar }),
+        btn("Restaurar desde archivo", { cls: "outline", icon: "upload", on: function () { file.click(); } }), file));
+  }
   function setSetting(key, val) {
     var o = {}; o[key] = val;
     return api("/api/admin/data", { method: "POST", json: { t: "ajustes", op: "settings", values: o } }).then(function (r) {

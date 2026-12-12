@@ -2,15 +2,19 @@
 //   GET  /api/admin/data?t=resumen|ajustes|<tabla>
 //   POST /api/admin/data  {t, op, ...}
 //        op: save {row} · delete {id} · reorder {ids} · publish {ids, value} · import {rows} · settings {values}
+//   GET  ?t=export   →  respaldo completo (JSON)      POST {t:"respaldo", op:"restore", backup, confirmar:true}  →  restaurarlo
 import { json } from "../../_lib/util.js";
 import { guard, ensureSchema, TABLES, SETTINGS, coerce, purge } from "../../_lib/admin.js";
 import { clean } from "../../_lib/util.js";
+import { exportar, restaurar } from "../../_lib/respaldo.js";
 
 export async function onRequestGet({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   await ensureSchema(env);
   const t = new URL(request.url).searchParams.get("t") || "resumen";
+
+  if (t === "export") return json(await exportar(env), 200, { "Content-Disposition": 'attachment; filename="respaldo.json"' });
 
   if (t === "resumen") {
     const names = Object.keys(TABLES);
@@ -64,7 +68,7 @@ function build(def, row, partial) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   await ensureSchema(env);
   let b;
@@ -82,6 +86,11 @@ export async function onRequestPost({ request, env }) {
     if (stmts.length) await env.DB.batch(stmts);
     await purge(request);
     return json({ ok: true });
+  }
+
+  if (t === "respaldo" && op === "restore") {
+    const r = await restaurar(env, request, b);
+    return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json(r);
   }
 
   const def = TABLES[t];

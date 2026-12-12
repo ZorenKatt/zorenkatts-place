@@ -26,7 +26,7 @@ function safeName(n, tipo) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   await ensureSchema(env);
   const { results } = await env.DB.prepare("SELECT id, nombre, tipo, tam, creado, almacen FROM archivos ORDER BY id DESC LIMIT 300").all();
@@ -34,7 +34,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   await ensureSchema(env);
   const url = new URL(request.url);
@@ -70,7 +70,7 @@ export async function onRequestPost({ request, env }) {
 }
 
 export async function onRequestDelete({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   const id = Number(new URL(request.url).searchParams.get("id"));
   if (!Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);

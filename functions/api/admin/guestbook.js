@@ -1,17 +1,11 @@
 // Moderación del buzón (la usa /admin). Protegida con el secreto ADMIN_TOKEN.
 //   GET  /api/admin/guestbook                    → todos los mensajes (pendientes primero)
 //   POST /api/admin/guestbook {id, action}       → action: "approve" | "hide" | "delete"
-import { json, isAdmin } from "../../_lib/util.js";
-
-function guard(request, env) {
-  const ok = isAdmin(request, env);
-  if (ok === null) return json({ ok: false, error: "admin-disabled" }, 503);
-  if (!ok) return json({ ok: false, error: "unauthorized" }, 401);
-  return null;
-}
+import { json } from "../../_lib/util.js";
+import { guard } from "../../_lib/admin.js";
 
 export async function onRequestGet({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
   const { results } = await env.DB
@@ -21,7 +15,7 @@ export async function onRequestGet({ request, env }) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const denied = guard(request, env);
+  const denied = await guard(request, env);
   if (denied) return denied;
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
   let body;

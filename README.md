@@ -102,6 +102,11 @@ Las imágenes se reducen y se pasan a WebP en el navegador antes de subirse.
 Se guardan en la tabla `ajustes`: `tagline`, `rol`, `estado_texto`, `estado_icono`, `acerca_texto`, `acerca_habilidades`,
 `aviso_texto`, `aviso_url`, `aviso_hasta`, `contact_email`, `contact_subject` y `fuente_<lista>` (`repo`, `d1` o `mezcla`).
 
+### Respaldo
+
+En **Resumen** hay un botón para descargar todo lo del panel en un archivo JSON y otro para restaurarlo (reemplaza el contenido
+actual, tras confirmar y descargar antes una copia). Las imágenes y PDF viven en R2 y no van dentro del archivo.
+
 ### Cargar datos en lote
 
 Si prefieres cargar datos con SQL en vez de usar el panel, escribe un archivo `.sql` con `INSERT` sobre las tablas de `schema.sql`
@@ -149,6 +154,7 @@ Para probar `/admin` en local crea un archivo `.dev.vars` con `ADMIN_TOKEN=lo-qu
 - `_headers` define la política de seguridad de contenido, impide incrustar la página en otras y fija la caché. Si añades un
   servicio externo (script o iframe), tendrás que permitirlo ahí.
 - El buzón limita la frecuencia por IP anonimizada (hash con `HASH_SALT`).
+- El panel bloquea 15 minutos tras 8 contraseñas incorrectas seguidas desde la misma conexión.
 
 ## Historial
 
