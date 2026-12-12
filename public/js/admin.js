@@ -186,7 +186,7 @@
       { k: "progreso", l: "Progreso (0 a 100)", t: "num", min: 0, max: 100, hint: "Déjalo vacío si no quieres barra de progreso." },
       { k: "descripcion", l: "Descripción corta", t: "area", full: 1, max: 300, hint: "Se ve en la tarjeta. Una o dos frases." },
       { k: "descripcion_larga", l: "Descripción larga", t: "area", full: 1, max: 2000, hint: "Se ve al tocar la tarjeta." },
-      { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200, hint: "Ejemplo: Web, PWA, Cloudflare." },
+      { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200, hint: "Ejemplo: Web, Cloudflare, Juego." },
       { k: "enlaces", l: "Enlaces", t: "area", full: 1, max: 800, hint: "Uno por línea, con este formato:  Texto | https://enlace | icono   (el icono es opcional, por ejemplo code)." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1, hint: "Apagado = borrador: no se ve en el sitio." }],
       help: "Aquí van tus proyectos, en el mismo orden de la página. El color de cada tarjeta lo decide su posición (violeta, amarillo, naranja y vuelta a empezar), así que mover un proyecto con las flechas también cambia su color.",

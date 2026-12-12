@@ -1,5 +1,8 @@
 # Historial de cambios — Zoren's Place
 
+## v4.6.1
+- Limpieza del repositorio: se quita un archivo suelto en la raíz (salida de un `git diff` pegada por error), se regenera `package-lock.json` (tenía el nombre y la versión antiguos) y se retira un dato personal del historial de cambios.
+
 ## v4.6.0
 - **Respaldo desde el panel (Resumen):** "Descargar respaldo" guarda en un archivo JSON todas las listas, los ajustes, el buzón y la lista de archivos. "Restaurar desde archivo" lo devuelve al panel: valida el archivo, descarga antes una copia de lo actual y pide confirmación. Los archivos de R2 no viajan en el respaldo, solo se recuerdan.
 - **Límite de intentos en el panel:** 8 contraseñas incorrectas en 15 minutos bloquean la entrada desde esa conexión (error 429) durante ese tiempo. Se guarda un hash anónimo en la tabla `login_fallos`, que se limpia sola.
@@ -113,7 +116,7 @@ Lanzamiento oficial de la Versión 4: rediseño total de la misma página con do
 - **Inicio:** título con animación de entrada, widget Hoy rediseñado, mensajes recientes flotando semitransparentes; se quitó la presentación (queda "Conóceme").
 - **Buzón:** solo nombre y mensaje; los mensajes recientes en bucle con animación según el estilo.
 - **Ruta:** un único botón de versiones (V1 a V4) con menú desplegable.
-- **Redes:** X se reemplaza por Threads (@alexander_jerrard).
+- **Redes:** X se reemplaza por Threads.
 - **Se quitaron** todos los destellos (lens flare), temas personalizados, paletas y la versión pixel art.
 - **Mascota:** gato siamés pequeño con más trucos y menú propio.
 - **Menú de bienvenida** en la primera visita (decoración, claro/oscuro, animaciones, tamaño).
