@@ -203,6 +203,17 @@
       order: 1,
       preview: function (d) { return pv(d.icono || "link", d.nombre || "Nombre de la red", d.nota || d.url || "", []); },
       title: function (r) { return r.nombre; }, sub: function (r) { return r.nota || r.url; }, meta: function (r) { return [r.url.replace(/^https?:\/\/(www\.)?/, "").slice(0, 38), "/go/" + slug(r.nombre)]; } },
+    fechas: { label: "Fechas", one: "fecha", icon: "cake", fields: [
+      { k: "nombre", l: "Nombre", t: "text", req: 1, full: 1, max: 80, hint: "Ejemplo: Cumpleaños de Zoren." },
+      { k: "mes", l: "Mes", t: "select", opts: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12"], names: { 1: "Enero", 2: "Febrero", 3: "Marzo", 4: "Abril", 5: "Mayo", 6: "Junio", 7: "Julio", 8: "Agosto", 9: "Septiembre", 10: "Octubre", 11: "Noviembre", 12: "Diciembre" }, def: "1" },
+      { k: "dia", l: "Día", t: "num", req: 1, min: 1, max: 31, def: 1 },
+      { k: "anio", l: "Solo en este año (opcional)", t: "num", min: 0, max: 2200, hint: "Déjalo vacío o en 0 para que se repita cada año." },
+      { k: "tipo", l: "Tipo", t: "select", opts: ["personal", "fecha", "festivo"], names: { personal: "Personal", fecha: "Conmemorativa", festivo: "Festivo" }, def: "personal" },
+      { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "celebration" },
+      { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
+      help: "Fechas propias que salen en la tarjeta Hoy del inicio, junto a los festivos. Se ordenan solas por mes y día. Aquí van cumpleaños, aniversarios y cualquier día que quieras recordar.",
+      preview: function (d) { return pv(d.icono || "celebration", d.nombre || "Nombre de la fecha", (d.dia || "?") + " de " + (["", "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+d.mes] || "?") + (+d.anio ? " de " + d.anio : ", cada año"), [d.tipo]); },
+      title: function (r) { return r.nombre; }, sub: function (r) { return r.dia + "/" + r.mes + (r.anio ? "/" + r.anio : " · cada año"); }, meta: function (r) { return [r.tipo]; } },
     versiones: { label: "Versiones", one: "versión", icon: "label", fields: [
       { k: "version", l: "Versión", t: "text", req: 1, max: 12, hint: "Ejemplo: V4." },
       { k: "nombre", l: "Nombre", t: "text", req: 1, max: 100, hint: "Ejemplo: Rediseño total." },
@@ -361,7 +372,7 @@
   /* ---------- Marco de la app ---------- */
   /* Mismo orden que la página. El cuarto valor es un título de grupo. */
   var TABS = [["resumen", "Resumen", "dashboard"], ["inicio", "Inicio", "home", "La página, de arriba abajo"], ["conoceme", "Conóceme y redes", "person"], ["novedades", "Novedades", "campaign"], ["proyectos", "Proyectos", "apps"], ["libros", "Libros", "menu_book"], ["galeria", "Galería", "photo_library"], ["avances", "Avances", "history"], ["buzon", "Buzón", "mail"],
-    ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
+    ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["fechas", "Fechas", "cake"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
   var VIEWS = {};
   function setTheme() { var t = root.dataset.theme === "dark" ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("cp-theme", t); } catch (e) {} }
   function buildApp() {
@@ -412,6 +423,7 @@
         var t = d.tablas[k], E = ENT[k];
         stats.appendChild(h("button", { class: "card stat", type: "button", onclick: function () { go(k); } }, h("span", { class: "l" }, ic(E.icon), E.label), h("span", { class: "n", text: t.total }), h("span", { class: "d", text: t.total ? t.publicados + " publicados" : "Aún vacío en el panel" })));
       });
+      stats.appendChild(h("button", { class: "card stat", type: "button", onclick: function () { go("fechas"); } }, h("span", { class: "l" }, ic("cake"), "Fechas"), h("span", { class: "n", text: d.tablas.fechas.total }), h("span", { class: "d", text: d.tablas.fechas.total ? d.tablas.fechas.publicados + " publicadas" : "Aún vacío en el panel" })));
       stats.appendChild(h("button", { class: "card stat" + (d.buzon.pendientes ? " hot" : ""), type: "button", onclick: function () { go("buzon"); } }, h("span", { class: "l" }, ic("mail"), "Buzón"), h("span", { class: "n", text: d.buzon.publicados + d.buzon.pendientes }), h("span", { class: "d", text: d.buzon.pendientes + " pendientes" })));
       stats.appendChild(h("button", { class: "card stat", type: "button", onclick: function () { go("archivos"); } }, h("span", { class: "l" }, ic("folder"), "Archivos"), h("span", { class: "n", text: d.archivos.total }), h("span", { class: "d", text: fmtSize(d.archivos.bytes) + " en " + (d.almacen === "r2" ? "R2" : "D1") })));
       stack.appendChild(stats);
@@ -627,7 +639,7 @@
     return z;
   }
   VIEWS.novedades = listView("novedades"); VIEWS.avances = listView("avances"); VIEWS.galeria = listView("galeria"); VIEWS.libros = listView("libros");
-  VIEWS.proyectos = listView("proyectos"); VIEWS.versiones = listView("versiones");
+  VIEWS.proyectos = listView("proyectos"); VIEWS.versiones = listView("versiones"); VIEWS.fechas = listView("fechas");
 
   /* ---------- Ruta (tablero) ---------- */
   VIEWS.ruta = function (V) {

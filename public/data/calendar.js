@@ -74,6 +74,11 @@
     out.push({ date: enesimo(y, 4, 0, 2), name: "Día de la Madre", kind: "fecha", ic: "favorite" });
     out.push({ date: enesimo(y, 5, 0, 3), name: "Día del Padre", kind: "fecha", ic: "favorite" });
     out.push({ date: enesimo(y, 8, 6, 3), name: "Día del Amor y la Amistad", kind: "fecha", ic: "favorite" });
+    /* Fechas propias del panel (tabla fechas): cada año, o solo en el año indicado */
+    ((window.SITE || {}).fechas || []).forEach(function (f) {
+      if (f.y && f.y !== y) return;
+      out.push({ date: new Date(y, f.m - 1, f.d), name: f.name, kind: f.kind || "personal", ic: f.ic || "celebration" });
+    });
     out.sort(function (a, b) { return a.date - b.date; });
     return (cache[y] = out);
   }

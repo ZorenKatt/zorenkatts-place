@@ -31,7 +31,7 @@ function monthKey(fecha) {
 }
 
 async function readLive(env) {
-  const [nov, ava, rut, aj, gal, lib, pro, red, ver] = await env.DB.batch([
+  const [nov, ava, rut, aj, gal, lib, pro, red, ver, fec] = await env.DB.batch([
     env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
     env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
     env.DB.prepare("SELECT tipo, texto, progreso FROM ruta WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
@@ -40,7 +40,8 @@ async function readLive(env) {
     env.DB.prepare("SELECT slug, titulo, subtitulo, descripcion, estado, anio, etiquetas, portada, archivo, paginas FROM libros WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
     env.DB.prepare("SELECT slug, titulo, icono, categoria, descripcion, descripcion_larga, etiquetas, estado, actualizado, progreso, enlaces FROM proyectos WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
     env.DB.prepare("SELECT nombre, url, icono, nota FROM redes WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 40"),
-    env.DB.prepare("SELECT version, nombre, cuando, actual, detalle FROM versiones WHERE publicado = 1 ORDER BY orden ASC, id DESC LIMIT 60")
+    env.DB.prepare("SELECT version, nombre, cuando, actual, detalle FROM versiones WHERE publicado = 1 ORDER BY orden ASC, id DESC LIMIT 60"),
+    env.DB.prepare("SELECT mes, dia, anio, nombre, tipo, icono FROM fechas WHERE publicado = 1 ORDER BY mes ASC, dia ASC, id ASC LIMIT 200")
   ]);
   const live = {};
 
@@ -116,6 +117,8 @@ async function readLive(env) {
     }));
   }
 
+  if (fec.results.length) live.fechas = fec.results.map((r) => ({ m: r.mes, d: r.dia, y: r.anio || 0, name: text(r.nombre), kind: text(r.tipo), ic: text(r.icono) || "celebration" }));
+
   const set = {};
   for (const r of aj.results) set[r.clave] = r.valor;
   if (set.estado_texto) live.status = { text: text(set.estado_texto), icon: text(set.estado_icono) || "code" };
@@ -156,6 +159,7 @@ function mergeScript(live) {
     "if(L.projects&&m!=='repo'){if(m==='mezcla'){var pid={};L.projects.forEach(function(x){pid[x.id]=1});S.projects=L.projects.concat((S.projects||[]).filter(function(x){return!pid[x.id]}))}else S.projects=L.projects}" +
     "if(L.social&&M('redes','d1')!=='repo')S.social=L.social;" +
     "if(L.versions&&M('versiones','d1')!=='repo'){S.ruta=S.ruta||{};S.ruta.versions=L.versions}" +
+    "if(L.fechas)S.fechas=L.fechas;" +
     "if(L.role)S.role=L.role;" +
     "if(L.status&&M('estado','repo')!=='repo')S.status=L.status;" +
     "if(L.tagline)S.tagline=L.tagline;if(L.bio)S.bio=L.bio;if(L.skills)S.skills=L.skills;if(L.aviso)S.aviso=L.aviso;" +

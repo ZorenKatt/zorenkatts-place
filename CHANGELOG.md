@@ -1,5 +1,9 @@
 # Historial de cambios — Zoren's Place
 
+## v4.8.0
+- **Fechas en el panel:** nueva sección "Fechas" para cumpleaños, aniversarios y días que quieras recordar. Se muestran en la tarjeta Hoy del inicio junto a los festivos; pueden repetirse cada año o valer solo para un año. Tabla `fechas` (se crea sola y está en `schema.sql`); entra también en el respaldo.
+- Se retira `sw.js` (el navegador desinstala solo cualquier service worker viejo al no encontrarlo) y las reglas del CSP para manifiesto y service worker.
+
 ## v4.7.0
 - **Límite de frecuencia** en las caricias (40 por minuto) y en las reacciones del buzón (30 por minuto) por visitante anónimo; tabla `limites`, que se crea y limpia sola.
 - **`sitemap.xml` dinámico** con la fecha de la última novedad y la página de redes.

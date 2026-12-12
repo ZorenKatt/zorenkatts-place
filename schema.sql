@@ -180,3 +180,15 @@ CREATE TABLE IF NOT EXISTS limites (
   t       INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_limites ON limites (ip_hash, accion, t);
+
+-- Fechas propias del calendario del inicio (cumpleaños, aniversarios...). anio = 0: se repite cada año.
+CREATE TABLE IF NOT EXISTS fechas (
+  id        INTEGER PRIMARY KEY AUTOINCREMENT,
+  mes       INTEGER NOT NULL,
+  dia       INTEGER NOT NULL,
+  anio      INTEGER NOT NULL DEFAULT 0,
+  nombre    TEXT    NOT NULL,
+  tipo      TEXT    NOT NULL DEFAULT 'personal',
+  icono     TEXT    NOT NULL DEFAULT 'celebration',
+  publicado INTEGER NOT NULL DEFAULT 1
+);

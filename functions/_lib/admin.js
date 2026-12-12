@@ -31,6 +31,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS avances (id INTEGER PRIMARY KEY AUTOINCREMENT, fecha TEXT NOT NULL, titulo TEXT, texto TEXT NOT NULL, etiqueta TEXT, proyecto TEXT, imagen TEXT, imagen_alt TEXT, enlace_texto TEXT, enlace_url TEXT, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS ruta (id INTEGER PRIMARY KEY AUTOINCREMENT, tipo TEXT NOT NULL CHECK (tipo IN ('ahora','siguiente','hecho')), texto TEXT NOT NULL, progreso INTEGER NOT NULL DEFAULT 0, orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS fechas (id INTEGER PRIMARY KEY AUTOINCREMENT, mes INTEGER NOT NULL, dia INTEGER NOT NULL, anio INTEGER NOT NULL DEFAULT 0, nombre TEXT NOT NULL, tipo TEXT NOT NULL DEFAULT 'personal', icono TEXT NOT NULL DEFAULT 'celebration', publicado INTEGER NOT NULL DEFAULT 1)`,
   `CREATE TABLE IF NOT EXISTS login_fallos (ip_hash TEXT NOT NULL, t INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_login_fallos ON login_fallos (ip_hash, t)`,
   `CREATE TABLE IF NOT EXISTS galeria (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT NOT NULL, alt TEXT NOT NULL DEFAULT '', leyenda TEXT NOT NULL DEFAULT '', orden INTEGER NOT NULL DEFAULT 0, publicado INTEGER NOT NULL DEFAULT 1)`,
@@ -80,6 +81,10 @@ export const TABLES = {
   redes: {
     order: "orden ASC, id ASC",
     f: { nombre: txt(40, 1), url: url(400, 1), icono: txt(40), nota: txt(200), orden: num(-9999, 9999), publicado: bool }
+  },
+  fechas: {
+    order: "mes ASC, dia ASC, id ASC",
+    f: { mes: { t: "int", min: 1, max: 12, req: 1 }, dia: { t: "int", min: 1, max: 31, req: 1 }, anio: num(0, 2200), nombre: txt(80, 1), tipo: { t: "enum", opts: ["personal", "fecha", "festivo"], req: 1 }, icono: txt(40), publicado: bool }
   },
   versiones: {
     order: "orden ASC, id DESC",

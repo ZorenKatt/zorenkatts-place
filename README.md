@@ -16,7 +16,7 @@ public/                  lo que se publica
   novedades.html · links.html · 404.html · admin.html
   _headers · _redirects  seguridad, caché y enlaces cortos
   data/content.js        contenido base y textos de guía (plantilla)
-  data/calendar.js       fechas especiales del widget "Hoy"
+  data/calendar.js       festivos del widget "Hoy" (las fechas propias se añaden desde el panel, sección Fechas)
   css/                   theme (colores), style (base), cartoon (moderno), retro, pet, hero, dock, sky, panel, admin
   js/                    core, boot, sections, library, hero, dock, carousel, guestbook, pet, panel, admin ...
   assets/                fuentes, favicon e imagen para redes
