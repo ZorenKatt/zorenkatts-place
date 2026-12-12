@@ -1,5 +1,12 @@
 # Historial de cambios — Zoren's Place
 
+## v4.8.3
+- El gatito dormido de las secciones vacías ahora es siamés como la mascota: orejas, cola y patita oscuras, sin rayas.
+- El nombre del pie de página usa los mismos colores que el logo de arriba y va sobre una pegatina (borde de troquelado, sombra plana, esquina despegada), en claro y oscuro y en el estilo clásico.
+
+## v4.8.2
+- **Corrección en el panel:** el botón "Guardar" de las ventanas de edición (Novedades, Proyectos, Libros, Galería, Redes, Fechas...) no hacía nada al pulsarlo; solo guardaba con Enter dentro de un campo. Ahora guarda con el botón, con Enter y con Ctrl+Enter.
+
 ## v4.8.1
 - En los datos estructurados del `index.html` (lo que lee Google) se quita Steam; quedan GitHub, TikTok y YouTube. El resto de redes y enlaces vive únicamente en el panel.
 - Se limpian del historial de cambios nombres de perfiles y redes.

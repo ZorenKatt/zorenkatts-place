@@ -181,3 +181,8 @@ html[data-tema="retro"] :is(.strip-card, .msg-item, .hero-card, .note, .slide) {
 html[data-tema="retro"] .hero::before { opacity: 0.55; }
 /* La tarjeta Hoy es siempre papel crema: su texto secundario tiene que ser oscuro tambien en modo oscuro */
 html[data-tema="retro"][data-theme="dark"] .hero-card { --hc-mut: #5e4e36; }
+
+/* Pie de página: el nombre es una pegatina de papel antiguo, igual de legible en claro y oscuro */
+html[data-tema="retro"] .footer .brand { display: flex; width: fit-content; position: relative; overflow: hidden; padding: 6px 20px 6px 8px; border-radius: 12px; background: #efe3c4; border: 3px solid #f7f0dc; box-shadow: 0 0 0 1.5px #17120e, 3px 5px 0 1.5px #17120e; transform: rotate(-2deg); }
+html[data-tema="retro"] .footer .brand > span, html[data-tema="retro"] .footer .brand .bm { color: #17120e; }
+html[data-tema="retro"] .footer .brand::after { content: ""; position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; background: linear-gradient(135deg, transparent 50%, rgba(23, 18, 14, 0.22) 50%); pointer-events: none; }

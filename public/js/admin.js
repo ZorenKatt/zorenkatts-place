@@ -349,6 +349,7 @@
     paintPv();
     d._guard = function () { return !dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?"); };
     cancel.onclick = function () { if (d._guard()) d.close(); };
+    save.onclick = go;
     function go() {
       var data = {}, bad = false;
       if (row && row.id != null) data.id = row.id;
