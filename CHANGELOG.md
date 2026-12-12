@@ -1,5 +1,9 @@
 # Historial de cambios — Zoren's Place
 
+## v4.8.1
+- En los datos estructurados del `index.html` (lo que lee Google) se quita Steam; quedan GitHub, TikTok y YouTube. El resto de redes y enlaces vive únicamente en el panel.
+- Se limpian del historial de cambios nombres de perfiles y redes.
+
 ## v4.8.0
 - **Fechas en el panel:** nueva sección "Fechas" para cumpleaños, aniversarios y días que quieras recordar. Se muestran en la tarjeta Hoy del inicio junto a los festivos; pueden repetirse cada año o valer solo para un año. Tabla `fechas` (se crea sola y está en `schema.sql`); entra también en el respaldo.
 - Se retira `sw.js` (el navegador desinstala solo cualquier service worker viejo al no encontrarlo) y las reglas del CSP para manifiesto y service worker.
@@ -53,7 +57,7 @@
 - **Mascota:** la mascota se llama Zoren; se presenta la primera vez.
 
 ## v4.1.0
-- **Nueva marca:** la página pasa a llamarse ZorenKatt's Place; alias ZorenKatt en lugar de CopyCat; enlaces de GitHub, TikTok y Steam actualizados; dominio zorenkatt.pages.dev.
+- **Nueva marca:** la página pasa a llamarse ZorenKatt's Place; alias ZorenKatt en lugar de CopyCat; enlaces actualizados; dominio zorenkatt.pages.dev.
 - **Sin videojuego:** se quita Nueve Vidas de la página (subpágina, motor, niveles, atajos, logros y menciones). El juego pasa a ser un proyecto aparte.
 - **Página 404 nueva:** estilo moderno en claro y oscuro (siempre moderno), con el gato asomado en una caja y sin enlace al juego.
 - **Google:** título y descripción nuevos, datos estructurados (WebSite y Person), iconos PNG e ICO (48 y 96 px) además del SVG, etiquetas de vista previa al día y canonical en novedades.
@@ -219,10 +223,10 @@ Paquete grande para probar y corregir antes de la versión 4 (lavado de cara com
 - **Buzón real** (`functions/api/guestbook.js` + base de datos D1): los mensajes llegan al servidor, se revisan en `/admin` y solo los aprobados se publican. Con anti-spam (campo trampa, límite por persona y Cloudflare Turnstile opcional). Si el servidor no está disponible, el buzón sigue funcionando en modo local.
 - **Caricias de todo el mundo** (`functions/api/pet.js`): la mascota cuenta cuántas caricias lleva entre todos los visitantes.
 - **Seguridad y velocidad** (`public/_headers`): política de seguridad de contenido, cabeceras modernas y caché afinada (fuentes un año, código siempre revalidado).
-- **Enlaces cortos** (`public/_redirects`): `/discord`, `/github`, `/youtube`, `/tiktok`, `/instagram`, `/facebook`, `/x`, `/steam`; y una página `/links` con todas las redes.
+- **Enlaces cortos** (`public/_redirects`): atajos tipo `/github`; y una página `/links` con todas las redes.
 - **App instalable** (`manifest.webmanifest`, `sw.js`, iconos): se puede instalar en el móvil o el escritorio y abre sin conexión.
 - **Analítica opcional** de Cloudflare sin cookies (`analyticsToken` en `data/content.js`).
-- **Redes actualizadas:** Discord (servidor «Copy's Place», perfil `_copygato`), GitHub, YouTube, TikTok, Instagram, Facebook, Threads (antes X) y Steam. Se retiran Stoat y WhatsApp.
+- **Redes actualizadas** y retirados algunos enlaces antiguos.
 - **KAT Bot** pasa a Discord (el repositorio sigue siendo el mismo).
 - **Rendimiento de la versión clásica:** las animaciones se pausan cuando no se ven, las secciones fuera de pantalla no se dibujan hasta acercarse, el gato dejó de consultar su posición cada 0,4 s y las decoraciones pesadas se simplifican.
 - La versión clásica recuerda que la página nació en **Neocities** (nota en el pie de página, solo en la clásica).
