@@ -4,6 +4,7 @@
 // Cada visitante (identificador anónimo guardado en su navegador) tiene como máximo una reacción por mensaje:
 // al elegir la otra se reemplaza la anterior. Necesita la tabla guestbook_reacts (schema.sql).
 import { json } from "../_lib/util.js";
+import { excedido } from "../_lib/limite.js";
 
 const VOTER = /^[a-z0-9]{12,48}$/;
 const KINDS = ["heart", "skull"];
@@ -42,6 +43,7 @@ export async function onRequestGet({ request, env }) {
 
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
+  if (await excedido(request, env, "reaccion", 30, 60000)) return json({ ok: false, error: "slow-down" }, 429);
   let b;
   try { b = await request.json(); } catch (e) { return json({ ok: false, error: "bad-json" }, 400); }
   const id = parseInt(b.id, 10), voter = String(b.voter || ""), kind = String(b.kind || "");

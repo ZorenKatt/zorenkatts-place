@@ -172,3 +172,11 @@ CREATE TABLE IF NOT EXISTS login_fallos (
   t       INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_login_fallos ON login_fallos (ip_hash, t);
+
+-- Límite de frecuencia de caricias y reacciones (se crea sola al usarse; se limpia cada hora).
+CREATE TABLE IF NOT EXISTS limites (
+  ip_hash TEXT    NOT NULL,
+  accion  TEXT    NOT NULL,
+  t       INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_limites ON limites (ip_hash, accion, t);

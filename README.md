@@ -24,6 +24,7 @@ functions/               código de servidor (Pages Functions)
   api/contenido.js       entrega content.js mezclado con lo guardado en D1
   api/admin/*            API del panel (datos, archivos, buzón)
   api/guestbook.js · reactions.js · pet.js   buzón, reacciones y caricias
+  sitemap.xml.js         mapa del sitio con la fecha de la última novedad
   go/[name].js           enlaces cortos /go/github, /go/discord ... (leen la tabla de redes)
   media/[[path]].js      sirve los archivos subidos desde el panel
   novedades.xml.js       RSS de las novedades
@@ -45,7 +46,7 @@ La respuesta se guarda 60 s en la caché de Cloudflare; el panel la borra al gua
 Necesitas una cuenta de Cloudflare, Node 20 o superior y este repositorio clonado.
 
 1. **Identidad.** Edita en `public/data/content.js` el nombre de la página, tu nombre y alias. Cambia el dominio
-   (`zorenkatt.pages.dev`) en `index.html`, `novedades.html`, `404.html`, `robots.txt` y `sitemap.xml`, y en `wrangler.toml` el nombre del proyecto.
+   (`zorenkatt.pages.dev`) en `index.html`, `novedades.html`, `404.html` y `robots.txt`, y en `wrangler.toml` el nombre del proyecto.
 2. **Proyecto de Pages.** En Cloudflare: Workers y Pages, Crear, **Pages**, conectar el repositorio. Directorio de salida: `public`
    (sin comando de compilación). Importante: es un proyecto de *Pages*, no un Worker.
 3. **Base de datos D1.**
@@ -125,7 +126,7 @@ y aplícalo con `wrangler d1 execute ... --file=`. Guárdalo fuera del repositor
 - `/novedades.xml` es el RSS de las novedades publicadas. La página también muestra un punto de "novedad nueva" que se guarda solo en el navegador.
 - **Google:** el sitio trae título, descripción, datos estructurados, `robots.txt` y `sitemap.xml`. Añade tu dominio en
   Google Search Console (propiedad de prefijo de URL), verifícalo con la etiqueta `google-site-verification` de `index.html`,
-  envía `sitemap.xml` y pide la indexación de la página principal. Si cambias el dominio, actualízalo en `index.html`, `robots.txt` y `sitemap.xml`.
+  envía `sitemap.xml` y pide la indexación de la página principal. `sitemap.xml` lo genera una función con la fecha de la última novedad. Si cambias el dominio, actualízalo en `index.html` y `robots.txt`.
 - Analítica sin cookies: activa Web Analytics en Cloudflare y pon el token en `analyticsToken` de `content.js`.
 
 ## Personalizar

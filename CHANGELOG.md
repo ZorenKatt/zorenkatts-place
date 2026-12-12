@@ -1,5 +1,11 @@
 # Historial de cambios — Zoren's Place
 
+## v4.7.0
+- **Límite de frecuencia** en las caricias (40 por minuto) y en las reacciones del buzón (30 por minuto) por visitante anónimo; tabla `limites`, que se crea y limpia sola.
+- **`sitemap.xml` dinámico** con la fecha de la última novedad y la página de redes.
+- **Respaldo** ya no falla si aún no existe la tabla del buzón.
+- Nombres más claros: `v37.js` pasa a `interfaz.js`, `extras.js` a `sitio.js`, `extras2.js` a `mascota-extras.js` y `original.css` a `gato.css`.
+
 ## v4.6.1
 - Limpieza del repositorio: se quita un archivo suelto en la raíz (salida de un `git diff` pegada por error), se regenera `package-lock.json` (tenía el nombre y la versión antiguos) y se retira un dato personal del historial de cambios.
 

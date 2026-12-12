@@ -1,6 +1,7 @@
 // Caricias de la mascota — GET /api/pet (total) · POST /api/pet (suma una)
 // Necesita el enlace (binding) D1 llamado DB. Ver schema.sql.
 import { json } from "../_lib/util.js";
+import { excedido } from "../_lib/limite.js";
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
@@ -10,6 +11,7 @@ export async function onRequestGet({ env }) {
 
 export async function onRequestPost({ env, request }) {
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
+  if (await excedido(request, env, "pet", 40, 60000)) return json({ ok: false, error: "slow-down" }, 429);
   // La página manda las caricias en lotes: {"n": 7}. Tope de 25 por envío para que no se pueda abusar.
   let n = 1;
   try { const b = await request.json(); n = Math.floor(Number(b && b.n)); } catch (e) { n = 1; }

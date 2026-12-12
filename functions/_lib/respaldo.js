@@ -12,9 +12,10 @@ export async function exportar(env) {
   const res = await env.DB.batch([
     ...nombres.map((n) => env.DB.prepare(`SELECT * FROM ${n} ORDER BY id LIMIT ${MAX_FILAS}`)),
     env.DB.prepare("SELECT clave, valor FROM ajustes"),
-    env.DB.prepare("SELECT id, nombre, tipo, tam, creado, almacen, clave FROM archivos ORDER BY id LIMIT 5000"),
-    env.DB.prepare("SELECT name, message, created_at, approved FROM guestbook ORDER BY id LIMIT 5000")
+    env.DB.prepare("SELECT id, nombre, tipo, tam, creado, almacen, clave FROM archivos ORDER BY id LIMIT 5000")
   ]);
+  let buzon = [];
+  try { buzon = (await env.DB.prepare("SELECT name, message, created_at, approved FROM guestbook ORDER BY id LIMIT 5000").all()).results; } catch (e) { /* sin tabla del buzón */ }
   const tablas = {};
   nombres.forEach((n, i) => { tablas[n] = res[i].results; });
   const k = nombres.length;
@@ -24,7 +25,7 @@ export async function exportar(env) {
     tablas,
     ajustes: Object.fromEntries(res[k].results.map((r) => [r.clave, r.valor])),
     archivos: archivos.filter((a) => a.almacen === "r2"),
-    buzon: res[k + 2].results,
+    buzon,
     aviso: { archivos_en_d1_sin_incluir: archivos.filter((a) => a.almacen !== "r2").length }
   };
 }
