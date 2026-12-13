@@ -1,5 +1,10 @@
 # Historial de cambios — Zoren's Place
 
+## v4.13.0
+
+- Fase 3, parte 2: pagina `/ahora` ("Ahora mismo") que se escribe desde el panel (Inicio > Ahora mismo); buscador `/buscar` (novedades, proyectos, libros y avances publicados; funciona sin JavaScript); modo lectura con tamano de letra en las paginas de novedad y proyecto.
+- Enlaces a Ahora mismo, Buscar y RSS en el pie de pagina; el sitio declara su buscador a los motores de busqueda.
+
 ## v4.12.0
 
 - Fase 3, parte 1: cada novedad tiene su pagina (`/novedad/<id>`) y cada proyecto la suya (`/proyecto/<nombre>`), con titulo, descripcion y vista previa propios al compartir. Los proyectos se enlazan desde su ventana; el RSS y el mapa del sitio apuntan a las paginas nuevas.

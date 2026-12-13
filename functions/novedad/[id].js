@@ -27,7 +27,7 @@ ${fechaLarga(n.fecha) ? `<p class="fecha"><time datetime="${esc(n.fecha)}">${esc
 <nav class="vecinas" aria-label="Otras novedades">${nav(ant, "Anterior", "izq")}${nav(sig, "Siguiente", "der")}</nav>
 <p class="mas"><a href="/novedades">Ver todas las novedades</a></p>`;
   return pagina(request, {
-    titulo: n.titulo, descripcion: n.descripcion || "Novedad de Zoren's Place", ruta, cuerpo, volver: "/novedades", volverTexto: "← Todas las novedades",
+    lectura: true, titulo: n.titulo, descripcion: n.descripcion || "Novedad de Zoren's Place", ruta, cuerpo, volver: "/novedades", volverTexto: "← Todas las novedades",
     jsonld: { "@context": "https://schema.org", "@type": "BlogPosting", headline: n.titulo, description: String(n.descripcion || "").slice(0, 300), datePublished: n.fecha, inLanguage: "es", mainEntityOfPage: origin + ruta, author: { "@type": "Person", name: "ZorenKatt" }, image: origin + "/assets/og.png" }
   });
 }

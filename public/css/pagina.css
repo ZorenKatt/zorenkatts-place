@@ -22,3 +22,28 @@ body { margin: 0; background: var(--surface); color: var(--on-surface); font: 40
 .mas a { color: #5f3fb0; font-weight: 600; }
 html[data-theme="dark"] .mas a { color: var(--secondary); }
 @media (prefers-reduced-motion: reduce) { .back { transition: none; } }
+.lect { display: flex; gap: 6px; margin-left: auto; }
+.lect-b { min-height: 44px; min-width: 44px; padding: 0 14px; border: 3px solid var(--outline); border-radius: 999px; background: var(--surface-container-lowest); color: var(--on-surface); font: 600 .9rem var(--font-body); cursor: pointer; }
+.lect-b[aria-pressed="true"] { background: var(--primary-container); color: var(--on-primary-container); }
+.lect-b:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.lect-b[hidden] { display: none; }
+/* Modo lectura */
+html.lectura { --lect-n: 0; }
+html.lectura .wrap { width: min(660px, 100% - 32px); }
+html.lectura .pg { background: transparent; box-shadow: none; padding: 8px 0; }
+html.lectura .texto { font-size: calc(1.2rem + var(--lect-n, 0) * .12rem); line-height: 1.95; }
+html.lectura .vecinas, html.lectura .mas, html.lectura .enlaces, html.lectura .tags { display: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.ahora { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 10px; }
+.ahora li { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; padding: 10px 14px; border-radius: 16px; background: var(--surface-container); }
+.ahora b { font: 700 .8rem var(--font-body); text-transform: uppercase; letter-spacing: .06em; color: var(--on-surface); }
+.ahora span { overflow-wrap: anywhere; }
+.busca { display: flex; gap: 8px; margin: 14px 0 6px; }
+.busca input { flex: 1; min-width: 0; min-height: 48px; padding: 0 18px; border: 3px solid var(--outline); border-radius: 999px; background: var(--surface); color: var(--on-surface); font: inherit; }
+.busca input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+.busca .back { border: 0; cursor: pointer; font: 600 1rem var(--font-body); }
+.gr { font: 700 .9rem var(--font-body); text-transform: uppercase; letter-spacing: .06em; margin: 22px 0 8px; }
+.res { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.res li { display: flex; flex-direction: column; padding: 10px 14px; border-radius: 16px; background: var(--surface-container); }
+.res a { font-weight: 700; color: var(--on-surface); overflow-wrap: anywhere; }
+.res span { font-size: .9rem; overflow-wrap: anywhere; }

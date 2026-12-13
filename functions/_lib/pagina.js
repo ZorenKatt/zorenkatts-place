@@ -22,6 +22,7 @@ export function pagina(request, o, status = 200) {
 <title>${esc(titulo)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(url)}">
+${o.noindex ? '<meta name="robots" content="noindex">\n' : ""}
 <link rel="alternate" type="application/rss+xml" title="Novedades de Zoren's Place" href="/novedades.xml">
 <meta property="og:type" content="${o.tipo || "article"}">
 <meta property="og:site_name" content="Zoren's Place">
@@ -47,6 +48,7 @@ ${o.jsonld ? `<script type="application/ld+json">${json(o.jsonld)}</script>` : "
 ${o.cuerpo}
 </main>
 <script src="/js/visita.js" defer></script>
+${o.lectura ? '<script src="/js/lectura.js" defer></script>' : ""}
 </body>
 </html>`;
   return new Response(html, { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": status === 200 ? "public, max-age=60" : "no-store", "Content-Security-Policy": CSP, "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" } });

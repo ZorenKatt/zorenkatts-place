@@ -21,6 +21,6 @@ export async function onRequestGet({ request, env }) {
     } catch (e) { /* sin fecha */ }
   }
   const xml = `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">` +
-    u("/", "1.0", ultima) + u("/novedades", "0.6", ultima) + u("/links", "0.4") + paginas + `</urlset>`;
+    u("/", "1.0", ultima) + u("/novedades", "0.6", ultima) + u("/links", "0.4") + u("/ahora", "0.5") + paginas + `</urlset>`;
   return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=3600" } });
 }

@@ -197,4 +197,25 @@ await prueba("páginas propias: novedad y proyecto, con vista previa, y las ocul
   assert.ok(g["@graph"].some((x) => x["@type"] === "CreativeWork" && /proyecto\/mi-proyecto/.test(x.url)));
 });
 
+
+const pAhora = await import("../functions/ahora.js");
+const pBuscar = await import("../functions/buscar.js");
+
+await prueba("ahora mismo y buscador: salen del panel, escapan HTML y respetan lo oculto", async () => {
+  const vacia = await (await pAhora.onRequestGet({ env, request: req("/ahora") })).text();
+  assert.match(vacia, /noindex/);
+  assert.equal((await post({ t: "ajustes", op: "settings", values: { ahora_items: "Leyendo | Un <libro>\nsolo texto", ahora_fecha: "2026-12-01" } })).ok, true);
+  const h = await (await pAhora.onRequestGet({ env, request: req("/ahora") })).text();
+  assert.match(h, /<b>Leyendo<\/b><span>Un &lt;libro&gt;<\/span>/); assert.match(h, /1 de diciembre de 2026/); assert.doesNotMatch(h, /noindex/);
+  const bus = async (q, ip = "7.7.7.7") => (await pBuscar.onRequestGet({ env, request: req("/buscar?q=" + encodeURIComponent(q), {}, ip) })).text();
+  assert.match(await bus("Mi proyecto"), /\/proyecto\/mi-proyecto/);
+  assert.match(await bus("Segunda"), /\/novedad\/\d+/);
+  await post({ t: "novedades", op: "save", row: { titulo: "Zzoculta", fecha: "2026-06-01", descripcion: "x", publicado: 1, publicar_en: "2999-01-01" } });
+  assert.match(await bus("Zzoculta"), /No encontré/, "lo programado no aparece");
+  assert.match(await bus("<script>"), /No encontré nada con «&lt;script&gt;»/);
+  assert.match(await bus("100%"), /No encontré/);
+  for (let i = 0; i < 30; i++) await bus("zzz", "8.8.8.8");
+  assert.match(await bus("zzz", "8.8.8.8"), /Demasiadas búsquedas/);
+});
+
 console.log(process.exitCode ? "Hay pruebas con fallos." : `Todo en orden (${ok} pruebas).`);

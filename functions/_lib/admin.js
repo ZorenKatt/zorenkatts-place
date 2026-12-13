@@ -123,7 +123,7 @@ export const SETTINGS = {
   estado_texto: 140, estado_icono: 40, tagline: 240, contact_email: 120, contact_subject: 120, aviso_texto: 200, aviso_url: 400, aviso_hasta: 10,
   fuente_novedades: 8, fuente_avances: 8, fuente_galeria: 8, fuente_libros: 8, fuente_ruta: 8, fuente_estado: 8,
   acerca_texto: 4000, acerca_habilidades: 1200, rol: 200,
-  fuente_proyectos: 8, fuente_redes: 8, fuente_versiones: 8, zona_horas: 4
+  fuente_proyectos: 8, fuente_redes: 8, fuente_versiones: 8, zona_horas: 4, ahora_items: 2000, ahora_fecha: 10
 };
 
 /* Borra la copia en caché del contenido para que los cambios se vean al instante. */

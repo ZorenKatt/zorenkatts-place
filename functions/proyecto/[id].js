@@ -28,7 +28,7 @@ ${links.length ? `<p class="enlaces">${links.map((l) => `<a class="back" href="$
 </article>
 <p class="mas"><a href="/#proyectos">Ver todos los proyectos</a></p>`;
   return pagina(request, {
-    titulo: p.titulo, descripcion: p.descripcion || p.descripcion_larga || "Proyecto de Zoren's Place", ruta, cuerpo, tipo: "website", volver: "/#proyectos", volverTexto: "← Proyectos",
+    lectura: true, titulo: p.titulo, descripcion: p.descripcion || p.descripcion_larga || "Proyecto de Zoren's Place", ruta, cuerpo, tipo: "website", volver: "/#proyectos", volverTexto: "← Proyectos",
     jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: p.titulo, description: String(p.descripcion || p.descripcion_larga || "").slice(0, 300), url: origin + ruta, keywords: tags.join(", ") || undefined, inLanguage: "es", author: { "@type": "Person", name: "ZorenKatt" } }
   });
 }

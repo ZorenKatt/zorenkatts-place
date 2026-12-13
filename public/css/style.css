@@ -630,6 +630,7 @@ dialog.open::backdrop { opacity: 1; }
   background: var(--surface-container); border-radius: var(--r-xxl) var(--r-xxl) 0 0;
 }
 .footer .brand { margin: 0 auto 20px; justify-content: center; }
+.footer-links a { color: inherit; text-decoration: underline; padding: 4px 2px; }
 .footer .socials { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 24px; }
 .footer p { font-size: 0.875rem; color: var(--on-surface-variant); }
 .footer p + p { margin-top: 4px; opacity: 0.8; }
