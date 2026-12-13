@@ -129,6 +129,6 @@ export const SETTINGS = {
 /* Borra la copia en caché del contenido para que los cambios se vean al instante. */
 export async function purge(request) {
   try {
-    if (typeof caches !== "undefined") await caches.default.delete(new Request(new URL(request.url).origin + "/__vivo/content.js"));
+    if (typeof caches !== "undefined") { const o = new URL(request.url).origin; await caches.default.delete(new Request(o + "/__vivo/content.js")); await caches.default.delete(new Request(o + "/__vivo/ld.json")); }
   } catch (e) { /* no pasa nada: caduca sola en 60 s */ }
 }

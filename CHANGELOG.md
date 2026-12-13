@@ -1,5 +1,11 @@
 # Historial de cambios — Zoren's Place
 
+## v4.12.0
+
+- Fase 3, parte 1: cada novedad tiene su pagina (`/novedad/<id>`) y cada proyecto la suya (`/proyecto/<nombre>`), con titulo, descripcion y vista previa propios al compartir. Los proyectos se enlazan desde su ventana; el RSS y el mapa del sitio apuntan a las paginas nuevas.
+- Datos estructurados (schema.org): libros y proyectos publicados en la portada, y articulo en cada novedad.
+- Nueva imagen para compartir (la anterior ya no sirve) y etiqueta `twitter:image`.
+
 ## v4.11.0
 
 - Estadisticas anonimas en el panel: visitas por dia, visitantes unicos del dia, paginas mas vistas y caricias. Sin cookies, sin guardar la IP y respetando "No rastrear"; las visitas desde el navegador del panel no se cuentan.

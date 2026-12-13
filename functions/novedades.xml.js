@@ -16,7 +16,7 @@ export async function onRequestGet({ request, env }) {
   }
   const items = rows.map((r) => {
     const d = /^\d{4}-\d{2}-\d{2}$/.test(r.fecha) ? new Date(r.fecha + "T12:00:00Z").toUTCString() : "";
-    return `<item><title>${esc(r.titulo)}</title><link>${origin}/novedades</link><guid isPermaLink="false">${origin}/novedades#n${r.id}</guid>` +
+    return `<item><title>${esc(r.titulo)}</title><link>${origin}/novedad/${r.id}</link><guid isPermaLink="true">${origin}/novedad/${r.id}</guid>` +
       (d ? `<pubDate>${d}</pubDate>` : "") + (r.categoria ? `<category>${esc(r.categoria)}</category>` : "") +
       `<description>${esc(r.descripcion)}</description></item>`;
   }).join("");

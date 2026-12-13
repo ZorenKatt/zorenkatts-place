@@ -99,6 +99,7 @@
       (typeof p.progress === "number" ? '<div><div class="linear" style="--value:' + p.progress + '%"><i></i></div><p class="label muted" style="margin-top:8px">' + p.progress + "% completado</p></div>" : "") +
       ((p.tags || []).length ? '<div class="chip-row">' + p.tags.map(function (t) { return '<span class="chip plain static">' + esc(t) + "</span>"; }).join("") + "</div>" : "") +
       '<div class="dialog-actions">' +
+      (p.page ? '<a class="btn btn-tonal rip" href="/proyecto/' + encodeURIComponent(p.page) + '">' + icon("open_in_new") + "Página del proyecto</a>" : "") +
       links.map(function (l) {
         var internal = l.url.charAt(0) === "#";
         return '<a class="btn btn-tonal rip" href="' + esc(l.url) + '"' + (internal ? " data-internal" : ' target="_blank" rel="noopener noreferrer"') + ">" +

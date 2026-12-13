@@ -16,7 +16,7 @@ const admin = (token) => ({ authorization: "Bearer " + token });
 const post = (body, token = env.ADMIN_TOKEN) => data.onRequestPost({ env, request: req("/api/admin/data", { method: "POST", headers: admin(token), body: JSON.stringify(body) }) }).then((r) => r.json());
 
 let ok = 0;
-const prueba = async (nombre, fn) => { try { await fn(); ok++; console.log("  ok  " + nombre); } catch (e) { console.error("FALLA " + nombre + "\n" + e.message); process.exitCode = 1; } };
+const prueba = async (nombre, fn) => { try { await fn(); ok++; console.log("  ok  " + nombre); } catch (e) { console.error("FALLA " + nombre + "\n" + e.message + "\n" + (e.stack||"").split("\n").filter((l)=>l.includes("test.mjs")).join("\n")); process.exitCode = 1; } };
 
 await prueba("guardar una novedad y verla en el contenido público", async () => {
   const r = await post({ t: "novedades", op: "save", row: { titulo: "Hola mundo", fecha: "2026-01-02", descripcion: "texto", publicado: 1 } });
@@ -159,6 +159,42 @@ await prueba("copias en R2: automática cada 7 días, listar y restaurar", async
   assert.equal((await pst({ t: "respaldos", op: "restaurar", clave: lista.items[0].clave, confirmar: true })).ok, true);
   assert.ok(db.prepare("SELECT COUNT(*) n FROM novedades").get().n >= 1);
   assert.equal(mem.size, 2, "antes de restaurar guarda la copia actual");
+});
+
+
+const pNov = await import("../functions/novedad/[id].js");
+const pPro = await import("../functions/proyecto/[id].js");
+const grafoMod = await import("../functions/_lib/estructurados.js");
+
+await prueba("páginas propias: novedad y proyecto, con vista previa, y las ocultas dan 404", async () => {
+  const a = (await post({ t: "novedades", op: "save", row: { titulo: "Primera <b>", fecha: "2026-03-01", descripcion: "Uno\n\nDos", publicado: 1 } })).id;
+  const b = (await post({ t: "novedades", op: "save", row: { titulo: "Segunda", fecha: "2026-04-01", descripcion: "x", publicado: 1 } })).id;
+  const oculta = (await post({ t: "novedades", op: "save", row: { titulo: "Futura", fecha: "2026-05-01", descripcion: "x", publicado: 1, publicar_en: "2999-01-01" } })).id;
+  const id = db.prepare("SELECT id FROM novedades WHERE titulo = 'Primera <b>'").get().id;
+  const r = await pNov.onRequestGet({ env, request: req("/novedad/" + id), params: { id: String(id) } });
+  assert.equal(r.status, 200);
+  const h = await r.text();
+  assert.match(h, /og:image" content="http:\/\/sitio\/assets\/og\.png/);
+  assert.match(h, /Primera &lt;b&gt;/); assert.doesNotMatch(h, /Primera <b>/);
+  assert.match(h, /BlogPosting/); assert.match(h, /<p>Uno<\/p><p>Dos<\/p>/);
+  assert.match(h, /href="\/novedad\/\d+"/, "enlace a la siguiente");
+  const fu = db.prepare("SELECT id FROM novedades WHERE titulo = 'Futura' AND publicar_en = '2999-01-01'").get().id;
+  assert.equal((await pNov.onRequestGet({ env, request: req("/novedad/" + fu), params: { id: String(fu) } })).status, 404);
+  assert.equal((await pNov.onRequestGet({ env, request: req("/novedad/abc"), params: { id: "abc" } })).status, 404);
+  await post({ t: "proyectos", op: "save", row: { titulo: "Mi proyecto", slug: "mi-proyecto", descripcion: "corto", descripcion_larga: "largo", etiquetas: "a, b", progreso: 40, enlaces: "Código | https://github.com/x | code\nMalo | javascript:alert(1)", publicado: 1 } });
+  const p = await pPro.onRequestGet({ env, request: req("/proyecto/mi-proyecto"), params: { id: "mi-proyecto" } });
+  const ph = await p.text();
+  assert.equal(p.status, 200); assert.match(ph, /40% completado/); assert.match(ph, /https:\/\/github\.com\/x/); assert.doesNotMatch(ph, /javascript:/);
+  const pid = db.prepare("SELECT id FROM proyectos WHERE slug = 'mi-proyecto'").get().id;
+  assert.equal((await pPro.onRequestGet({ env, request: req("/proyecto/" + pid), params: { id: String(pid) } })).status, 200);
+  assert.equal((await pPro.onRequestGet({ env, request: req("/proyecto/nada"), params: { id: "nada" } })).status, 404);
+  const mapaTxt = await (await mapa.onRequestGet({ env, request: req("/sitemap.xml") })).text();
+  assert.match(mapaTxt, new RegExp("/novedad/" + id)); assert.match(mapaTxt, /\/proyecto\/mi-proyecto/); assert.doesNotMatch(mapaTxt, new RegExp("/novedad/" + fu + "<"));
+  assert.match(await (await rss.onRequestGet({ env, request: req("/novedades.xml") })).text(), /<link>http:\/\/sitio\/novedad\/\d+<\/link>/);
+  await post({ t: "libros", op: "save", row: { titulo: "Mi libro", anio: 2025, paginas: 120, publicado: 1 } });
+  const g = await grafoMod.grafo(env, "http://sitio");
+  assert.ok(g["@graph"].some((x) => x["@type"] === "Book" && x.numberOfPages === 120));
+  assert.ok(g["@graph"].some((x) => x["@type"] === "CreativeWork" && /proyecto\/mi-proyecto/.test(x.url)));
 });
 
 console.log(process.exitCode ? "Hay pruebas con fallos." : `Todo en orden (${ok} pruebas).`);

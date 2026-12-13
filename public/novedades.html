@@ -43,6 +43,8 @@
     article h3 { margin: 0 0 4px; font: 700 1.25rem/1.25 var(--font-display); color: var(--on-surface); }
     article p { margin: 0; color: var(--on-surface); opacity: .88; }
     .cat { display: inline-block; margin-bottom: 8px; padding: 3px 12px; border-radius: 999px; background: var(--tertiary-container); color: var(--on-tertiary-container); font-size: .78rem; font-weight: 600; }
+    article h3 a.tl { color: inherit; text-decoration: none; }
+    article h3 a.tl:hover, article h3 a.tl:focus-visible { text-decoration: underline; }
     .none { color: var(--on-surface); }
     @media (prefers-reduced-motion: reduce) { article, .back { transition: none; } }
   </style>
@@ -72,7 +74,7 @@
           if (q && hay.indexOf(q) < 0) return;
           n++;
           if (it.m !== last) { html += "<h2>" + esc(it.m) + "</h2>"; last = it.m; }
-          html += "<article><span class='cat'>" + esc(it.u.category || "Novedad") + "</span><h3>" + esc(it.u.title) + "</h3><p>" + esc(it.u.description) + "</p></article>";
+          html += "<article><span class='cat'>" + esc(it.u.category || "Novedad") + "</span><h3>" + (it.u.id ? "<a class='tl' href='/novedad/" + it.u.id + "'>" + esc(it.u.title) + "</a>" : esc(it.u.title)) + "</h3><p>" + esc(it.u.description) + "</p></article>";
         });
         list.innerHTML = html; document.getElementById("none").hidden = n > 0;
       }

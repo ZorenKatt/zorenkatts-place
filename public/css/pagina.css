@@ -1,0 +1,24 @@
+/* Páginas generadas por el servidor (novedad y proyecto). */
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface); color: var(--on-surface); font: 400 1rem/1.7 var(--font-body); min-height: 100vh; }
+.wrap { width: min(720px, 100% - 32px); margin: 0 auto; padding: 24px 0 72px; }
+.top { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; background: var(--primary); color: var(--on-primary); text-decoration: none; font-weight: 600; box-shadow: 0 4px 0 var(--edge, rgba(0,0,0,.2)); }
+.back:hover, .back:focus-visible { transform: translateY(-2px); }
+.pg { margin-top: 24px; padding: 24px 24px 20px; border-radius: 22px; background: var(--surface-container-lowest); box-shadow: 0 5px 0 var(--edge, rgba(0,0,0,.15)); }
+.pg h1 { font: 900 clamp(1.8rem, 6vw, 2.6rem)/1.15 var(--font-display); margin: 10px 0 6px; overflow-wrap: anywhere; }
+.cat { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--tertiary-container); color: var(--on-tertiary-container); font-size: .78rem; font-weight: 600; }
+.fecha { margin: 0 0 14px; color: var(--on-surface); font-size: .92rem; }
+.texto p { margin: 0 0 1em; overflow-wrap: anywhere; }
+.progreso { height: 14px; border-radius: 999px; background: var(--surface-container-high); overflow: hidden; margin-top: 12px; }
+.progreso i { display: block; height: 100%; background: var(--primary); border-radius: 999px; }
+.tags, .enlaces { display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 0; }
+.vecinas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+.vecina { display: block; padding: 12px 16px; border-radius: 16px; background: var(--surface-container-lowest); color: var(--on-surface); text-decoration: none; font-weight: 600; box-shadow: 0 3px 0 var(--edge, rgba(0,0,0,.12)); overflow-wrap: anywhere; }
+.vecina small { display: block; font-weight: 400; opacity: .85; }
+.vecina.der { grid-column: 2; text-align: right; }
+.vecina.izq { grid-column: 1; }
+.mas { margin-top: 22px; }
+.mas a { color: #5f3fb0; font-weight: 600; }
+html[data-theme="dark"] .mas a { color: var(--secondary); }
+@media (prefers-reduced-motion: reduce) { .back { transition: none; } }
