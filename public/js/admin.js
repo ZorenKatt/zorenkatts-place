@@ -109,7 +109,7 @@
     var form = h("form", { class: "card", onsubmit: function (e) {
       e.preventDefault(); tok = inp.value.trim(); if (!tok) return;
       go.classList.add("is-busy"); st.textContent = "";
-      try { (keep.checked ? localStorage : sessionStorage).setItem("cp-admin", tok); } catch (x) {}
+      try { (keep.checked ? localStorage : sessionStorage).setItem("cp-admin", tok); localStorage.setItem("cp-yo", "1"); } catch (x) {}
       boot().then(function (okk) { go.classList.remove("is-busy"); if (!okk && !st.textContent) st.textContent = "No se pudo entrar."; });
     } },
       h("div", { class: "logo" }, ic("pet", "lg")),
@@ -262,6 +262,35 @@
       return next();
     });
   }
+  /* Recorte sencillo: proporción, zoom y posición; sube el resultado como una imagen nueva. */
+  function recortar(src, listo) {
+    var img = new Image(), cv = h("canvas", { class: "crop-cv", role: "img", "aria-label": "Vista previa del recorte" }), ctx = cv.getContext("2d");
+    var ratio = h("select", { "aria-label": "Proporción" }, [["1", "Cuadrada 1:1"], ["1.3333", "Horizontal 4:3"], ["1.7778", "Panorámica 16:9"], ["0.75", "Vertical 3:4"]].map(function (o) { return h("option", { value: o[0], text: o[1] }); }));
+    function rng(l, v, mn) { var i = h("input", { type: "range", min: mn || 0, max: mn ? 3 : 100, step: mn ? 0.05 : 1, value: v, oninput: draw }); return { i: i, el: h("label", { class: "crop-r" }, h("span", { text: l }), i) }; }
+    var z = rng("Zoom", 1, 1), px = rng("Izquierda / derecha", 50), py = rng("Arriba / abajo", 50);
+    ratio.addEventListener("change", draw);
+    function area() {
+      var r = Number(ratio.value), W = img.naturalWidth, H = img.naturalHeight, zoom = Number(z.i.value);
+      var w = Math.min(W, H * r), hh = w / r; w /= zoom; hh /= zoom;
+      return { x: (W - w) * px.i.value / 100, y: (H - hh) * py.i.value / 100, w: w, h: hh, r: r };
+    }
+    function draw() { if (!img.naturalWidth) return; var a = area(); cv.width = 480; cv.height = Math.round(480 / a.r); ctx.drawImage(img, a.x, a.y, a.w, a.h, 0, 0, cv.width, cv.height); }
+    var ok = btn("Usar recorte", { cls: "filled" }), no = btn("Cancelar", { cls: "ghost" });
+    var d = dialog("Recortar imagen", h("div", { class: "crop" }, cv, ratio, z.el, px.el, py.el), [no, ok]);
+    no.onclick = function () { d.close(); };
+    img.onload = draw;
+    img.onerror = function () { toast("No se puede recortar esta imagen (debe estar en tu sitio).", "err"); d.close(); };
+    img.src = src;
+    ok.onclick = function () {
+      if (!img.naturalWidth) return; var a = area(), out = document.createElement("canvas"), k = Math.min(1, 1600 / a.w);
+      out.width = Math.round(a.w * k); out.height = Math.round(a.h * k); out.getContext("2d").drawImage(img, a.x, a.y, a.w, a.h, 0, 0, out.width, out.height);
+      ok.classList.add("is-busy");
+      out.toBlob(function (bl) {
+        upload(new File([bl], "recorte.jpg", { type: "image/jpeg" }), true).then(function (r) { d.close(); listo(r.url); toast("Recorte subido"); loadMeta(); })
+          .catch(function (e) { ok.classList.remove("is-busy"); toast(e.message, "err"); });
+      }, "image/jpeg", 0.9);
+    };
+  }
   function upload(file, keep) {
     var pdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
     var r2 = meta && meta.almacen === "r2";
@@ -327,13 +356,17 @@
     }
     var up = btn("Subir", { icon: "upload", sm: 1, cls: "tonal", on: function () { file.click(); } });
     var clr = btn("Quitar", { icon: "close", sm: 1, cls: "ghost", on: function () { url.value = ""; paint(); } });
+    var crop = f.t === "image" ? btn("Recortar", { icon: "edit", sm: 1, cls: "ghost", on: function () {
+      if (!url.value) return toast("Primero sube o elige una imagen.", "err");
+      recortar(url.value.replace(/^(?!https?:|\/|data:|blob:)/, "/"), function (u) { url.value = u; paint(); });
+    } }) : null;
     file.addEventListener("change", function () {
       var fl = file.files[0]; if (!fl) return; up.classList.add("is-busy");
       upload(fl, keep.checked).then(function (d) { url.value = d.url; paint(); toast("Archivo subido"); loadMeta(); })
         .catch(function (e) { toast(e.message, "err"); }).then(function () { up.classList.remove("is-busy"); file.value = ""; });
     });
     url.addEventListener("change", paint); paint();
-    wrap.append(lab, h("div", { class: "media-field" }, th, h("div", {}, h("div", { class: "acts" }, up, clr, file), url,
+    wrap.append(lab, h("div", { class: "media-field" }, th, h("div", {}, h("div", { class: "acts" }, up, crop, clr, file), url,
       f.t === "image" ? h("label", { class: "check keep small" }, keep, "Conservar sin tocar (pixel art)") : null)));
     return { el: wrap, get: function () { return url.value.trim(); }, input: url };
   }
@@ -378,7 +411,7 @@
 
   /* ---------- Marco de la app ---------- */
   /* Mismo orden que la página. El cuarto valor es un título de grupo. */
-  var TABS = [["resumen", "Resumen", "dashboard"], ["inicio", "Inicio", "home", "La página, de arriba abajo"], ["conoceme", "Conóceme y redes", "person"], ["novedades", "Novedades", "campaign"], ["proyectos", "Proyectos", "apps"], ["libros", "Libros", "menu_book"], ["galeria", "Galería", "photo_library"], ["avances", "Avances", "history"], ["buzon", "Buzón", "mail"],
+  var TABS = [["resumen", "Resumen", "dashboard"], ["estadisticas", "Estadísticas", "chart"], ["inicio", "Inicio", "home", "La página, de arriba abajo"], ["conoceme", "Conóceme y redes", "person"], ["novedades", "Novedades", "campaign"], ["proyectos", "Proyectos", "apps"], ["libros", "Libros", "menu_book"], ["galeria", "Galería", "photo_library"], ["avances", "Avances", "history"], ["buzon", "Buzón", "mail"],
     ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["fechas", "Fechas", "cake"], ["papelera", "Papelera", "delete"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
   var VIEWS = {};
   function setTheme() { var t = root.dataset.theme === "dark" ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("cp-theme", t); } catch (e) {} }
@@ -498,11 +531,41 @@
         });
       });
     });
+    var copias = h("div", { class: "copias" });
+    function fmtTam(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
+    function cargarCopias() {
+      api("/api/admin/data?t=respaldos").then(function (d) {
+        copias.innerHTML = "";
+        if (!d.ok) return;
+        if (!d.r2) { copias.appendChild(h("p", { class: "muted small", text: "Las copias automáticas semanales necesitan R2 conectado." })); return; }
+        copias.appendChild(h("p", { class: "muted small", text: "Con R2 conectado, al abrir el panel se crea una copia sola si la última tiene más de 7 días (se guardan las 10 más recientes)." }));
+        if (!d.items.length) copias.appendChild(h("p", { class: "muted small", text: "Aún no hay copias guardadas." }));
+        d.items.forEach(function (it) {
+          copias.appendChild(h("div", { class: "toprow" }, h("span", { text: new Date(it.fecha).toLocaleString("es", { dateStyle: "medium", timeStyle: "short" }) + " · " + fmtTam(it.tam) + (/\/auto-/.test(it.clave) ? " · automática" : "") }),
+            h("span", { class: "row", style: "gap:4px" },
+              btn("", { cls: "ghost icon sm", icon: "download", title: "Descargar", on: function () {
+                fetch("/api/admin/data?t=respaldo_bajar&clave=" + encodeURIComponent(it.clave), { headers: { Authorization: "Bearer " + tok } }).then(function (r) { return r.blob(); }).then(function (bl) {
+                  var a = h("a", { href: URL.createObjectURL(bl), download: it.clave.slice(10) }); document.body.appendChild(a); a.click(); a.remove();
+                });
+              } }),
+              btn("", { cls: "ghost icon sm", icon: "history", title: "Restaurar esta copia", on: function () {
+                confirmDlg("Restaurar copia", "Esto reemplaza todo el contenido actual por el de esta copia. Antes se guarda una copia de lo actual.", "Restaurar", true).then(function (ok) {
+                  if (ok) api("/api/admin/data", { method: "POST", json: { t: "respaldos", op: "restaurar", clave: it.clave, confirmar: true } }).then(function (r) { if (r.ok) { toast("Restaurado"); loadMeta(); go("resumen"); } else toast(errText(r), "err"); });
+                });
+              } }),
+              btn("", { cls: "ghost icon sm", icon: "delete", title: "Borrar copia", on: function () {
+                api("/api/admin/data", { method: "POST", json: { t: "respaldos", op: "borrar", clave: it.clave } }).then(function () { cargarCopias(); });
+              } }))));
+        });
+        copias.appendChild(btn("Crear copia ahora", { cls: "tonal", icon: "cloud", on: function () { api("/api/admin/data", { method: "POST", json: { t: "respaldos", op: "crear" } }).then(function (r) { if (r.ok) { toast("Copia guardada"); cargarCopias(); } else toast(errText(r), "err"); }); } }));
+      });
+    }
+    cargarCopias();
     return h("div", { class: "card flat" },
       h("p", { class: "muted small", text: "Descarga todo lo que editas en el panel (listas, textos, ajustes, buzón y la lista de archivos) en un solo archivo. Las imágenes y PDF siguen en R2; el respaldo solo recuerda cuáles son." }),
       h("div", { class: "row", style: "gap:8px;flex-wrap:wrap;margin-top:8px" },
         btn("Descargar respaldo", { cls: "tonal", icon: "download", on: bajar }),
-        btn("Restaurar desde archivo", { cls: "outline", icon: "upload", on: function () { file.click(); } }), file));
+        btn("Restaurar desde archivo", { cls: "outline", icon: "upload", on: function () { file.click(); } }), file), copias);
   }
   function setSetting(key, val) {
     var o = {}; o[key] = val;
@@ -615,11 +678,21 @@
         var body = h("button", { class: "body", type: "button", onclick: function () { openEditor(name, r, reload, items.indexOf(r)); } }, h("div", { class: "rt", text: E.title(r) || "(sin título)" }), E.sub(r) ? h("div", { class: "rs", text: E.sub(r) }) : null, m);
         return h("div", { class: "row" + (r.publicado ? "" : " draft") }, lead, body, acts(r, E.order));
       }
+      var dragId = null;
       function tile(r) {
         var pic = h("button", { class: "pic", type: "button", "aria-label": "Editar imagen", onclick: function () { openEditor(name, r, reload); } }, h("img", { src: r.src, alt: r.alt || "", loading: "lazy" }), r.publicado ? null : h("span", { class: "pill draft", text: "Borrador" }), r.alt ? null : h("span", { class: "pill warn no-alt", text: "Sin alt" }));
         var a = h("div", { class: "tact" }, btn("", { cls: "ghost icon sm", icon: "arrow_upward", title: "Antes", on: function () { move(r, -1); } }), btn("", { cls: "ghost icon sm", icon: "arrow_downward", title: "Después", on: function () { move(r, 1); } }),
           btn("", { cls: "ghost icon sm", icon: "visibility", title: "Publicar/ocultar", on: function () { togglePub(r); } }), btn("", { cls: "ghost icon sm", icon: "delete", title: "Borrar", on: function () { del(r); } }));
-        return h("div", { class: "tile" + (r.publicado ? "" : " draft") }, pic, h("div", { class: "cap", text: r.leyenda || r.alt || "" }), a);
+        var t = h("div", { class: "tile" + (r.publicado ? "" : " draft"), draggable: "true" }, pic, h("div", { class: "cap", text: r.leyenda || r.alt || "" }), a);
+        t.addEventListener("dragstart", function (e) { dragId = r.id; t.classList.add("arrastrando"); if (e.dataTransfer) { e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", String(r.id)); } });
+        t.addEventListener("dragend", function () { t.classList.remove("arrastrando"); });
+        t.addEventListener("dragover", function (e) { if (dragId != null) e.preventDefault(); });
+        t.addEventListener("drop", function (e) {
+          e.preventDefault(); if (dragId == null || dragId === r.id) return;
+          var ids = items.map(function (x) { return x.id; }); ids.splice(ids.indexOf(r.id), 0, ids.splice(ids.indexOf(dragId), 1)[0]); dragId = null;
+          api("/api/admin/data", { method: "POST", json: { t: name, op: "reorder", ids: ids } }).then(function (x) { if (x.ok) reload(); else toast(errText(x), "err"); });
+        });
+        return t;
       }
     };
   }
@@ -674,6 +747,27 @@
       });
     }
     load();
+  };
+  VIEWS.estadisticas = function (V) {
+    V.innerHTML = ""; V.appendChild(skeleton());
+    api("/api/admin/data?t=estadisticas").then(function (d) {
+      V.innerHTML = ""; if (!d.ok) { V.appendChild(h("div", { class: "alert err", text: errText(d) })); return; }
+      var max = Math.max.apply(null, d.dias.map(function (x) { return x.v; }).concat([1])), hoy = d.dias[d.dias.length - 1];
+      var NOM = { "/": "Inicio", "/links": "Enlaces", "/novedades": "Novedades", "/404": "Página no encontrada", "/otra": "Otras rutas" };
+      var kpi = function (n, t) { return h("div", { class: "kpi" }, h("b", { text: String(n) }), h("span", { text: t })); };
+      V.appendChild(h("div", { class: "kpis" }, kpi(hoy.v, "visitas hoy"), kpi(hoy.u, "visitantes hoy"), kpi(d.v30, "visitas en 30 días"), kpi(d.caricias, "caricias a la mascota")));
+      var bars = h("div", { class: "gbars", role: "img", "aria-label": "Visitas de los últimos 14 días: " + d.dias.map(function (x) { return x.d.slice(5) + " " + x.v; }).join(", ") });
+      d.dias.forEach(function (x) {
+        bars.appendChild(h("div", { class: "gbar", title: x.d + ": " + x.v + " visitas, " + x.u + " visitantes" },
+          h("i", { style: "height:" + Math.round(x.v / max * 100) + "%" }), h("span", { text: x.d.slice(8) })));
+      });
+      V.append(h("div", { class: "sect-title" }, ic("chart"), "Últimos 14 días"), h("div", { class: "card flat" }, bars));
+      var tp = h("div", { class: "card flat" });
+      if (!d.top.length) tp.appendChild(h("p", { class: "muted small", text: "Todavía no hay visitas registradas. Aparecerán aquí cuando alguien abra el sitio (tus visitas desde este navegador no se cuentan)." }));
+      d.top.forEach(function (x) { tp.appendChild(h("div", { class: "toprow" }, h("span", { text: NOM[x.ruta] || x.ruta }), h("b", { text: String(x.n) }))); });
+      V.append(h("div", { class: "sect-title" }, ic("apps"), "Páginas más vistas (30 días)"), tp);
+      V.appendChild(h("p", { class: "muted small", text: "Estadísticas anónimas: sin cookies, sin guardar la IP y sin contar a quien activa \"No rastrear\". Los visitantes únicos se calculan por día con una huella que cambia cada día, así que no se puede seguir a nadie de un día para otro. Los mensajes del buzón publicados: " + d.mensajes.ok + "." }));
+    });
   };
   VIEWS.proyectos = listView("proyectos"); VIEWS.versiones = listView("versiones"); VIEWS.fechas = listView("fechas");
 

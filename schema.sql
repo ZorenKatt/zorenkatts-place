@@ -205,3 +205,7 @@ CREATE TABLE IF NOT EXISTS papelera (
   fila   TEXT    NOT NULL,
   borrado INTEGER NOT NULL
 );
+
+-- Estadísticas anónimas (sin cookies ni IP): visitas por día y página, y visitantes únicos del día.
+CREATE TABLE IF NOT EXISTS visitas (dia TEXT NOT NULL, ruta TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (dia, ruta));
+CREATE TABLE IF NOT EXISTS visitantes (dia TEXT NOT NULL, h TEXT NOT NULL, PRIMARY KEY (dia, h));

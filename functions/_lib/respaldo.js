@@ -104,3 +104,32 @@ export async function restaurar(env, request, b) {
   await purge(request);
   return { ok: true, resumen };
 }
+
+/* ---- Copias guardadas en R2 (carpeta respaldos/) ---- */
+const PREFIJO = "respaldos/", CONSERVAR = 10, CADA_DIAS = 7;
+export const claveValida = (k) => typeof k === "string" && /^respaldos\/[\w.-]{3,80}\.json$/.test(k);
+
+export async function listarR2(env) {
+  if (!env.MEDIA) return [];
+  const l = await env.MEDIA.list({ prefix: PREFIJO, limit: 100 });
+  return l.objects.map((o) => ({ clave: o.key, tam: o.size, fecha: new Date(o.uploaded).getTime() })).sort((a, b) => b.fecha - a.fecha);
+}
+
+export async function guardarR2(env, motivo) {
+  if (!env.MEDIA) return null;
+  const d = await exportar(env);
+  const clave = `${PREFIJO}${motivo}-${d.creado.replace(/[-:]/g, "").slice(0, 15).replace("T", "-")}.json`;
+  await env.MEDIA.put(clave, JSON.stringify(d), { httpMetadata: { contentType: "application/json" } });
+  const todas = await listarR2(env);
+  const sobran = todas.slice(CONSERVAR);
+  if (sobran.length) await env.MEDIA.delete(sobran.map((o) => o.clave));
+  return clave;
+}
+
+/* Sin cron en Pages: cuando se abre el panel, si la última copia tiene más de 7 días, se crea otra. */
+export async function respaldoAutomatico(env) {
+  if (!env.MEDIA || !env.DB) return null;
+  const ult = (await listarR2(env))[0];
+  if (ult && Date.now() - ult.fecha < CADA_DIAS * 86400000) return null;
+  return guardarR2(env, "auto");
+}

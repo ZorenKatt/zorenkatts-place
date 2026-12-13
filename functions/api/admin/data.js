@@ -3,13 +3,15 @@
 //   POST /api/admin/data  {t, op, ...}
 //        op: save {row} · delete {id} · reorder {ids} · publish {ids, value} · import {rows} · settings {values}
 //   GET  ?t=papelera  ·  POST {t:"papelera", op: restore|delete|empty, id}   (lo borrado se conserva 30 días)
+//   GET  ?t=estadisticas  (visitas anónimas)  ·  GET ?t=respaldos  ·  POST {t:"respaldos", op: crear|restaurar|borrar, clave}  (copias en R2)
 //   GET  ?t=export   →  respaldo completo (JSON)      POST {t:"respaldo", op:"restore", backup, confirmar:true}  →  restaurarlo
 import { json } from "../../_lib/util.js";
+import { hoy } from "../../_lib/programar.js";
 import { guard, ensureSchema, TABLES, SETTINGS, coerce, purge } from "../../_lib/admin.js";
 import { clean } from "../../_lib/util.js";
-import { exportar, restaurar } from "../../_lib/respaldo.js";
+import { exportar, restaurar, listarR2, guardarR2, respaldoAutomatico, claveValida } from "../../_lib/respaldo.js";
 
-export async function onRequestGet({ request, env }) {
+export async function onRequestGet({ request, env, waitUntil }) {
   const denied = await guard(request, env);
   if (denied) return denied;
   await ensureSchema(env);
@@ -17,7 +19,32 @@ export async function onRequestGet({ request, env }) {
 
   if (t === "export") return json(await exportar(env), 200, { "Content-Disposition": 'attachment; filename="respaldo.json"' });
 
+  if (t === "estadisticas") {
+    const q = (sql, ...a) => env.DB.prepare(sql).bind(...a);
+    const r = await env.DB.batch([
+      q("SELECT v.dia AS dia, SUM(v.n) AS vistas FROM visitas v WHERE v.dia >= date(?, '-29 days') GROUP BY v.dia", await hoy(env)),
+      q("SELECT dia, COUNT(*) AS unicos FROM visitantes GROUP BY dia"),
+      q("SELECT ruta, SUM(n) AS n FROM visitas WHERE dia >= date(?, '-29 days') GROUP BY ruta ORDER BY n DESC LIMIT 8", await hoy(env)),
+      q("SELECT COALESCE(SUM(n),0) AS n FROM visitas"),
+      q("SELECT key, value FROM counters"),
+      q("SELECT COALESCE(SUM(CASE WHEN approved = 1 THEN 1 ELSE 0 END),0) AS ok, COUNT(*) AS todos FROM guestbook")
+    ]).catch(() => null);
+    if (!r) return json({ ok: true, dias: [], top: [], total: 0, caricias: 0, hoy: await hoy(env) });
+    const vistas = Object.fromEntries(r[0].results.map((x) => [x.dia, x.vistas])), unicos = Object.fromEntries(r[1].results.map((x) => [x.dia, x.unicos]));
+    const fin = new Date((await hoy(env)) + "T00:00:00Z"), dias = [];
+    for (let i = 13; i >= 0; i--) { const d = new Date(fin.getTime() - i * 86400000).toISOString().slice(0, 10); dias.push({ d, v: vistas[d] || 0, u: unicos[d] || 0 }); }
+    const c = Object.fromEntries(r[4].results.map((x) => [x.key, x.value]));
+    return json({ ok: true, dias, top: r[2].results, total: r[3].results[0].n, v30: Object.values(vistas).reduce((a, b) => a + b, 0), caricias: c.pets || 0, mensajes: r[5].results[0], hoy: dias[13].d });
+  }
+  if (t === "respaldos") return json({ ok: true, r2: !!env.MEDIA, items: await listarR2(env) });
+  if (t === "respaldo_bajar") {
+    const k = new URL(request.url).searchParams.get("clave");
+    const o = claveValida(k) && env.MEDIA ? await env.MEDIA.get(k) : null;
+    return o ? new Response(o.body, { headers: { "Content-Type": "application/json", "Content-Disposition": `attachment; filename="${k.slice(10)}"`, "Cache-Control": "no-store" } }) : json({ ok: false, error: "not-found" }, 404);
+  }
+
   if (t === "resumen") {
+    if (env.MEDIA && waitUntil) waitUntil(respaldoAutomatico(env).catch(() => null));
     const names = Object.keys(TABLES);
     const counts = await env.DB.batch([
       ...names.map((n) => env.DB.prepare(`SELECT COUNT(*) AS n, COALESCE(SUM(publicado),0) AS p FROM ${n}`)),
@@ -96,6 +123,22 @@ export async function onRequestPost({ request, env }) {
   if (t === "respaldo" && op === "restore") {
     const r = await restaurar(env, request, b);
     return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json(r);
+  }
+
+  if (t === "respaldos") {
+    if (!env.MEDIA) return json({ ok: false, error: "no-r2" }, 400);
+    if (op === "crear") return json({ ok: true, clave: await guardarR2(env, "manual") });
+    if (!claveValida(b.clave)) return json({ ok: false, error: "bad-id" }, 400);
+    if (op === "borrar") { await env.MEDIA.delete(b.clave); return json({ ok: true }); }
+    if (op === "restaurar") {
+      const o = await env.MEDIA.get(b.clave);
+      if (!o) return json({ ok: false, error: "not-found" }, 404);
+      let backup; try { backup = await o.json(); } catch (e) { return json({ ok: false, error: "bad-backup" }, 400); }
+      await guardarR2(env, "antes-de-restaurar");
+      const r = await restaurar(env, request, { backup, confirmar: b.confirmar === true });
+      return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json(r);
+    }
+    return json({ ok: false, error: "bad-op" }, 400);
   }
 
   if (t === "papelera") {

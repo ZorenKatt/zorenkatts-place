@@ -1,5 +1,11 @@
 # Historial de cambios — Zoren's Place
 
+## v4.11.0
+
+- Estadisticas anonimas en el panel: visitas por dia, visitantes unicos del dia, paginas mas vistas y caricias. Sin cookies, sin guardar la IP y respetando "No rastrear"; las visitas desde el navegador del panel no se cuentan.
+- Copias automaticas en R2: al abrir el panel se crea una copia si la ultima tiene mas de 7 dias (se conservan 10). Desde el Resumen se pueden crear, descargar, restaurar y borrar.
+- Galeria: orden arrastrando las imagenes y boton Recortar (proporcion, zoom y posicion) al editar una imagen.
+
 ## v4.10.0
 
 - Publicación programada: novedades, avances, galería, libros y proyectos tienen "Publicar el"; se mantienen ocultos hasta ese día (feed y sitemap incluidos). Ajuste de huso horario.

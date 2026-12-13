@@ -120,4 +120,45 @@ await prueba("una base anterior a la v4.10 se actualiza sola", async () => {
   assert.doesNotThrow(() => vieja.db.prepare("SELECT publicar_en FROM novedades").all());
 });
 
+
+const visita = await import("../functions/api/visita.js");
+const get = async (url, e = env) => (await data.onRequestGet({ env: e, request: req(url, { headers: admin(e.ADMIN_TOKEN) }), waitUntil: (p) => p })).json();
+
+await prueba("estadísticas: cuenta visitas, un visitante único por día y respeta No rastrear", async () => {
+  const v = (r, ip, h = {}) => visita.onRequestPost({ env, request: req("/api/visita", { method: "POST", headers: h, body: JSON.stringify({ r }) }, ip) });
+  await v("/", "9.9.9.1"); await v("/", "9.9.9.1"); await v("/links.html", "9.9.9.2"); await v("/loquesea?x=1", "9.9.9.3");
+  assert.equal((await v("/", "9.9.9.4", { dnt: "1" })).status, 204);
+  const e = await get("/api/admin/data?t=estadisticas");
+  assert.equal(e.ok, true);
+  const hoyD = e.dias[13];
+  assert.equal(hoyD.v, 4); assert.equal(hoyD.u, 3);
+  assert.deepEqual(e.top.map((x) => x.ruta).sort(), ["/", "/links", "/otra"]);
+});
+
+await prueba("copias en R2: automática cada 7 días, listar y restaurar", async () => {
+  const mem = new Map();
+  const R2 = {
+    async put(k, v) { mem.set(k, { v, t: Date.now() }); },
+    async get(k) { const o = mem.get(k); return o && { body: o.v, json: async () => JSON.parse(o.v) }; },
+    async list() { return { objects: [...mem].map(([key, o]) => ({ key, size: o.v.length, uploaded: o.t })) }; },
+    async delete(k) { (Array.isArray(k) ? k : [k]).forEach((x) => mem.delete(x)); }
+  };
+  const e = { ...env, MEDIA: R2 };
+  await get("/api/admin/data?t=resumen", e);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(mem.size, 1);
+  await get("/api/admin/data?t=resumen", e);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(mem.size, 1, "no crea otra dentro de la semana");
+  const lista = await get("/api/admin/data?t=respaldos", e);
+  assert.equal(lista.items.length, 1);
+  assert.match(lista.items[0].clave, /^respaldos\/auto-/);
+  db.prepare("DELETE FROM novedades").run();
+  const pst = (b) => data.onRequestPost({ env: e, request: req("/api/admin/data", { method: "POST", headers: admin(e.ADMIN_TOKEN), body: JSON.stringify(b) }) }).then((r) => r.json());
+  assert.equal((await pst({ t: "respaldos", op: "restaurar", clave: "../x" })).ok, false);
+  assert.equal((await pst({ t: "respaldos", op: "restaurar", clave: lista.items[0].clave, confirmar: true })).ok, true);
+  assert.ok(db.prepare("SELECT COUNT(*) n FROM novedades").get().n >= 1);
+  assert.equal(mem.size, 2, "antes de restaurar guarda la copia actual");
+});
+
 console.log(process.exitCode ? "Hay pruebas con fallos." : `Todo en orden (${ok} pruebas).`);
