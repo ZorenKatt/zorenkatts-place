@@ -359,3 +359,5 @@ html.calm .sk::after { animation: none; }
 .lead.tone-p { background: var(--primary); color: var(--on-primary); }
 .lead.tone-t { background: var(--tertiary); color: var(--on-tertiary); }
 .lead.tone-s { background: var(--secondary); color: var(--on-secondary); }
+.pill.sched { background: var(--tertiary-container, var(--surface-container-high)); color: var(--on-surface); }
+.toast-act { margin-left: 12px; font: inherit; font-weight: 700; background: none; border: 0; color: inherit; text-decoration: underline; cursor: pointer; min-height: 32px; }

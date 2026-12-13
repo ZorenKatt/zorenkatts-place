@@ -1,5 +1,12 @@
 # Historial de cambios — Zoren's Place
 
+## v4.10.0
+
+- Publicación programada: novedades, avances, galería, libros y proyectos tienen "Publicar el"; se mantienen ocultos hasta ese día (feed y sitemap incluidos). Ajuste de huso horario.
+- Papelera de 30 días: borrar guarda una copia, con botón "Deshacer" y pantalla Papelera para recuperar o vaciar.
+- Duplicar elementos y enlace "Ver en el sitio" en cada lista del panel.
+- Las bases anteriores se actualizan solas (columna `publicar_en`).
+
 ## v4.9.0
 - **Pruebas automáticas:** `npm test` prueba el panel, el respaldo, los límites de frecuencia, el RSS y el sitemap sobre una base D1 simulada; `npm run smoke` abre la página y el panel en un navegador (carga sin errores, sin desbordes y el botón Guardar guarda). El CI las ejecuta en cada push.
 - **Accesibilidad:** revisión automática con axe en claro, oscuro y clásico: se corrigen contrastes (botón Conóceme, menú activo del estilo clásico, textos del pie, tarjetas del hero, ventana de bienvenida, ajustes y logo del panel) y se añade el área principal a la página de novedades.

@@ -2,7 +2,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 
-export function crearEntorno() {
+export function crearEntorno({ antigua = false } = {}) {
   const db = new DatabaseSync(":memory:");
   const stmt = (sql) => {
     let args = [];
@@ -15,7 +15,9 @@ export function crearEntorno() {
     };
     return o;
   };
-  db.exec(readFileSync("schema.sql", "utf8"));
+  let sql = readFileSync("schema.sql", "utf8");
+  if (antigua) sql = sql.replace(/^\s*publicar_en .*\n/gm, "");   // esquema anterior a la v4.10
+  db.exec(sql);
   const env = {
     DB: { prepare: stmt, async batch(l) { return l.map((s) => s._x()); } },
     ASSETS: { fetch: async () => new Response(readFileSync("public/data/content.js", "utf8")) },

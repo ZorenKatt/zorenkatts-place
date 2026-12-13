@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS novedades (
   descripcion  TEXT    NOT NULL DEFAULT '',
   categoria    TEXT    NOT NULL DEFAULT 'Sitio',    -- Sitio, Proyectos, Comunidad, Desarrollo...
   icono        TEXT    NOT NULL DEFAULT 'campaign', -- nombre de un icono de Material Symbols
+  publicar_en TEXT    NOT NULL DEFAULT '',
   publicado    INTEGER NOT NULL DEFAULT 1           -- 1 = visible, 0 = borrador
 );
 CREATE INDEX IF NOT EXISTS idx_novedades_fecha ON novedades (publicado, fecha);
@@ -62,6 +63,7 @@ CREATE TABLE IF NOT EXISTS avances (
   imagen_alt    TEXT,
   enlace_texto  TEXT,
   enlace_url    TEXT,
+  publicar_en TEXT    NOT NULL DEFAULT '',
   publicado     INTEGER NOT NULL DEFAULT 1
 );
 CREATE INDEX IF NOT EXISTS idx_avances_fecha ON avances (publicado, fecha);
@@ -90,6 +92,7 @@ CREATE TABLE IF NOT EXISTS galeria (
   alt        TEXT    NOT NULL DEFAULT '',            -- descripción para lectores de pantalla
   leyenda    TEXT    NOT NULL DEFAULT '',
   orden      INTEGER NOT NULL DEFAULT 0,
+  publicar_en TEXT    NOT NULL DEFAULT '',
   publicado  INTEGER NOT NULL DEFAULT 1
 );
 
@@ -107,6 +110,7 @@ CREATE TABLE IF NOT EXISTS libros (
   archivo      TEXT    NOT NULL DEFAULT '',
   paginas      INTEGER,
   orden        INTEGER NOT NULL DEFAULT 0,
+  publicar_en TEXT    NOT NULL DEFAULT '',
   publicado    INTEGER NOT NULL DEFAULT 1
 );
 
@@ -139,6 +143,7 @@ CREATE TABLE IF NOT EXISTS proyectos (
   progreso           INTEGER,                        -- 0 a 100 (opcional)
   enlaces            TEXT    NOT NULL DEFAULT '',
   orden              INTEGER NOT NULL DEFAULT 0,
+  publicar_en TEXT    NOT NULL DEFAULT '',
   publicado          INTEGER NOT NULL DEFAULT 1
 );
 
@@ -191,4 +196,12 @@ CREATE TABLE IF NOT EXISTS fechas (
   tipo      TEXT    NOT NULL DEFAULT 'personal',
   icono     TEXT    NOT NULL DEFAULT 'celebration',
   publicado INTEGER NOT NULL DEFAULT 1
+);
+
+-- Papelera: lo borrado desde el panel se guarda 30 días por si hay que deshacerlo.
+CREATE TABLE IF NOT EXISTS papelera (
+  id     INTEGER PRIMARY KEY AUTOINCREMENT,
+  tabla  TEXT    NOT NULL,
+  fila   TEXT    NOT NULL,
+  borrado INTEGER NOT NULL
 );

@@ -4,6 +4,7 @@
 //  - La respuesta vive 60 s en la caché del borde; con Ctrl+Shift+R se salta. El panel la borra al guardar.
 
 import { ensureSchema } from "../_lib/admin.js";
+import { hoy } from "../_lib/programar.js";
 
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 const TTL = 60;
@@ -31,14 +32,16 @@ function monthKey(fecha) {
 }
 
 async function readLive(env) {
+  await ensureSchema(env);
+  const dia = await hoy(env);
   const [nov, ava, rut, aj, gal, lib, pro, red, ver, fec] = await env.DB.batch([
-    env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
-    env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 200"),
+    env.DB.prepare("SELECT fecha, titulo, descripcion, categoria, icono FROM novedades WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY fecha DESC, id DESC LIMIT 200").bind(dia),
+    env.DB.prepare("SELECT fecha, titulo, texto, etiqueta, proyecto, imagen, imagen_alt, enlace_texto, enlace_url FROM avances WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY fecha DESC, id DESC LIMIT 200").bind(dia),
     env.DB.prepare("SELECT tipo, texto, progreso FROM ruta WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
     env.DB.prepare("SELECT clave, valor FROM ajustes"),
-    env.DB.prepare("SELECT src, alt, leyenda FROM galeria WHERE publicado = 1 ORDER BY orden ASC, id DESC LIMIT 300"),
-    env.DB.prepare("SELECT slug, titulo, subtitulo, descripcion, estado, anio, etiquetas, portada, archivo, paginas FROM libros WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
-    env.DB.prepare("SELECT slug, titulo, icono, categoria, descripcion, descripcion_larga, etiquetas, estado, actualizado, progreso, enlaces FROM proyectos WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 100"),
+    env.DB.prepare("SELECT src, alt, leyenda FROM galeria WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY orden ASC, id DESC LIMIT 300").bind(dia),
+    env.DB.prepare("SELECT slug, titulo, subtitulo, descripcion, estado, anio, etiquetas, portada, archivo, paginas FROM libros WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY orden ASC, id ASC LIMIT 100").bind(dia),
+    env.DB.prepare("SELECT slug, titulo, icono, categoria, descripcion, descripcion_larga, etiquetas, estado, actualizado, progreso, enlaces FROM proyectos WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY orden ASC, id ASC LIMIT 100").bind(dia),
     env.DB.prepare("SELECT nombre, url, icono, nota FROM redes WHERE publicado = 1 ORDER BY orden ASC, id ASC LIMIT 40"),
     env.DB.prepare("SELECT version, nombre, cuando, actual, detalle FROM versiones WHERE publicado = 1 ORDER BY orden ASC, id DESC LIMIT 60"),
     env.DB.prepare("SELECT mes, dia, anio, nombre, tipo, icono FROM fechas WHERE publicado = 1 ORDER BY mes ASC, dia ASC, id ASC LIMIT 200")

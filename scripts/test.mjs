@@ -79,4 +79,45 @@ await prueba("buzón: acepta un mensaje, pide esperar al siguiente y se llena si
   assert.equal((await enviar("6.6.6.6")).status, 503);
 });
 
+await prueba("publicación programada: no se ve antes de su fecha y sí después", async () => {
+  const futura = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+  await post({ t: "novedades", op: "save", row: { titulo: "Futura", fecha: "2026-02-02", publicar_en: futura, publicado: 1 } });
+  await post({ t: "novedades", op: "save", row: { titulo: "Pasada", fecha: "2026-02-03", publicar_en: "2020-01-01", publicado: 1 } });
+  const leer = async () => (await (await contenido.onRequestGet({ env, request: req("/api/contenido") })).text());
+  let js = await leer();
+  assert.ok(!js.includes("Futura") && js.includes("Pasada"));
+  assert.ok(!(await (await rss.onRequestGet({ env, request: req("/novedades.xml") })).text()).includes("Futura"));
+  await post({ t: "ajustes", op: "settings", values: { zona_horas: "14" } });   // huso adelantado: hoy ya es otro día
+  const fila = db.prepare("SELECT id FROM novedades WHERE titulo = 'Futura'").get();
+  db.prepare("UPDATE novedades SET publicar_en = ? WHERE id = ?").run(new Date(Date.now() + 14 * 3600000).toISOString().slice(0, 10), fila.id);
+  js = await leer();
+  assert.ok(js.includes("Futura"), "con el huso del ajuste ya debería verse");
+  await post({ t: "ajustes", op: "settings", values: { zona_horas: "" } });
+  const r = await post({ t: "novedades", op: "save", row: { id: fila.id, publicar_en: "" } });
+  assert.equal(r.ok, true);
+  assert.equal(db.prepare("SELECT publicar_en FROM novedades WHERE id = ?").get(fila.id).publicar_en, "", "vaciar la fecha la quita");
+});
+
+await prueba("papelera: lo borrado se puede restaurar con su mismo id", async () => {
+  const fila = db.prepare("SELECT id FROM novedades WHERE titulo = 'Pasada'").get();
+  const d = await post({ t: "novedades", op: "delete", id: fila.id });
+  assert.equal(d.ok, true);
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM novedades WHERE id = ?").get(fila.id).n, 0);
+  const lista = await (await data.onRequestGet({ env, request: req("/api/admin/data?t=papelera", { headers: admin(env.ADMIN_TOKEN) }) })).json();
+  assert.equal(lista.items.length, 1);
+  assert.equal(lista.items[0].fila.titulo, "Pasada");
+  assert.equal((await post({ t: "papelera", op: "restore", id: lista.items[0].id })).ok, true);
+  assert.equal(db.prepare("SELECT titulo FROM novedades WHERE id = ?").get(fila.id).titulo, "Pasada");
+  assert.equal(db.prepare("SELECT COUNT(*) n FROM papelera").get().n, 0);
+});
+
+await prueba("una base anterior a la v4.10 se actualiza sola", async () => {
+  const vieja = crearEntorno({ antigua: true });
+  assert.throws(() => vieja.db.prepare("SELECT publicar_en FROM novedades").all());
+  const dv = data;
+  const r = await dv.onRequestGet({ env: vieja.env, request: req("/api/admin/data?t=novedades", { headers: admin(vieja.env.ADMIN_TOKEN) }, "5.5.5.5") });
+  assert.equal(r.status, 200);
+  assert.doesNotThrow(() => vieja.db.prepare("SELECT publicar_en FROM novedades").all());
+});
+
 console.log(process.exitCode ? "Hay pruebas con fallos." : `Todo en orden (${ok} pruebas).`);

@@ -1,5 +1,6 @@
 // GET /sitemap.xml  →  mapa del sitio con la fecha de la última novedad publicada.
 import { ensureSchema } from "./_lib/admin.js";
+import { hoy } from "./_lib/programar.js";
 
 export async function onRequestGet({ request, env }) {
   const origin = new URL(request.url).origin;
@@ -7,7 +8,7 @@ export async function onRequestGet({ request, env }) {
   if (env.DB) {
     try {
       await ensureSchema(env);
-      const r = await env.DB.prepare("SELECT MAX(fecha) AS f FROM novedades WHERE publicado = 1").first();
+      const r = await env.DB.prepare("SELECT MAX(fecha) AS f FROM novedades WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?)").bind(await hoy(env)).first();
       if (r && /^\d{4}-\d{2}-\d{2}$/.test(r.f || "")) ultima = r.f;
     } catch (e) { /* sin fecha */ }
   }

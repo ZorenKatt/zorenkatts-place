@@ -48,10 +48,11 @@
   function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB"; }
   function fmtDate(s) { if (!/^\d{4}-\d{2}-\d{2}/.test(s || "")) return s || ""; var p = s.slice(0, 10).split("-"); return +p[2] + "/" + +p[1] + "/" + p[0]; }
   function slug(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
-  function toast(msg, type) {
-    var t = h("div", { class: "toast " + (type || "ok") }, ic(type === "err" ? "close" : "check"), h("span", { text: msg }));
+  function toast(msg, type, act) {
+    var t = h("div", { class: "toast " + (type || "ok") }, ic(type === "err" ? "close" : "check"), h("span", { text: msg }),
+      act ? h("button", { class: "toast-act", type: "button", text: act.label, onclick: function () { t.remove(); act.fn(); } }) : null);
     $("#toasts").appendChild(t);
-    setTimeout(function () { t.classList.add("out"); setTimeout(function () { t.remove(); }, 300); }, type === "err" ? 5200 : 2600);
+    setTimeout(function () { t.classList.add("out"); setTimeout(function () { t.remove(); }, 300); }, act ? 8000 : type === "err" ? 5200 : 2600);
   }
   function api(url, o) {
     o = o || {};
@@ -141,6 +142,7 @@
       { k: "categoria", l: "Categoría", t: "text", list: CATS, def: "Sitio" },
       { k: "icono", l: "Icono", t: "select", opts: ICONS, def: "campaign" },
       { k: "descripcion", l: "Descripción", t: "area", full: 1, max: 1200, hint: "Una o dos frases. Se muestra debajo del título." },
+      { k: "publicar_en", l: "Publicar el (opcional)", t: "date", hint: "Si eliges un día, queda oculto hasta entonces y se publica solo." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1, hint: "Apagado = borrador: queda guardado pero no se ve en el sitio." }],
       help: "Las novedades salen en el carrusel de Inicio y en la página /novedades, de la más nueva a la más vieja. No necesitas ordenarlas: manda la fecha.",
       preview: function (d) { return pv("campaign", d.titulo || "Título de la novedad", d.descripcion || "Aquí se verá la descripción.", [fmtDate(d.fecha), d.categoria]); },
@@ -155,12 +157,14 @@
       { k: "imagen_alt", l: "Texto alternativo de la imagen", t: "text", full: 1, max: 200 },
       { k: "enlace_texto", l: "Texto del enlace", t: "text", max: 60 },
       { k: "enlace_url", l: "URL del enlace", t: "text", max: 400 },
+      { k: "publicar_en", l: "Publicar el (opcional)", t: "date", hint: "Si eliges un día, queda oculto hasta entonces y se publica solo." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
       title: function (r) { return r.titulo || (r.texto || "").slice(0, 60); }, sub: function (r) { return r.texto; }, meta: function (r) { return [fmtDate(r.fecha), r.proyecto, r.etiqueta]; }, thumb: "imagen" },
     galeria: { label: "Galería", one: "imagen", icon: "photo_library", fields: [
       { k: "src", l: "Imagen", t: "image", req: 1, full: 1 },
       { k: "alt", l: "Texto alternativo (accesibilidad)", t: "text", full: 1, max: 200 },
       { k: "leyenda", l: "Leyenda visible", t: "text", full: 1, max: 200 },
+      { k: "publicar_en", l: "Publicar el (opcional)", t: "date", hint: "Si eliges un día, queda oculto hasta entonces y se publica solo." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }] },
     libros: { label: "Libros", m: 1, one: "libro", icon: "menu_book", fields: [
       { k: "titulo", l: "Título", t: "text", req: 1, max: 140 },
@@ -173,6 +177,7 @@
       { k: "descripcion", l: "Descripción", t: "area", full: 1, max: 1200 },
       { k: "portada", l: "Portada", t: "image", full: 1, cover: 1 },
       { k: "archivo", l: "Archivo PDF", t: "pdf", full: 1, hint: "Sube el PDF (necesita R2) o pega un enlace." },
+      { k: "publicar_en", l: "Publicar el (opcional)", t: "date", hint: "Si eliges un día, queda oculto hasta entonces y se publica solo." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1 }],
       help: "Cada libro tiene su portada, etiquetas y un PDF para leer o descargar. Usa las flechas para cambiar el orden en que aparecen.",
       preview: function (d) { return pv("menu_book", d.titulo || "Título del libro", d.subtitulo || d.descripcion || "", [d.estado, d.anio]); },
@@ -188,6 +193,7 @@
       { k: "descripcion_larga", l: "Descripción larga", t: "area", full: 1, max: 2000, hint: "Se ve al tocar la tarjeta." },
       { k: "etiquetas", l: "Etiquetas (separadas por coma)", t: "text", full: 1, max: 200, hint: "Ejemplo: Web, Cloudflare, Juego." },
       { k: "enlaces", l: "Enlaces", t: "area", full: 1, max: 800, hint: "Uno por línea, con este formato:  Texto | https://enlace | icono   (el icono es opcional, por ejemplo code)." },
+      { k: "publicar_en", l: "Publicar el (opcional)", t: "date", hint: "Si eliges un día, queda oculto hasta entonces y se publica solo." },
       { k: "publicado", l: "Publicado", t: "bool", def: 1, hint: "Apagado = borrador: no se ve en el sitio." }],
       help: "Aquí van tus proyectos, en el mismo orden de la página. El color de cada tarjeta lo decide su posición (violeta, amarillo, naranja y vuelta a empezar), así que mover un proyecto con las flechas también cambia su color.",
       tone: 1, order: 1,
@@ -345,7 +351,7 @@
     grid.addEventListener("input", function () { dirty = true; paintPv(); });
     grid.addEventListener("change", paintPv);
     var save = btn("Guardar", { cls: "filled" }), cancel = btn("Cancelar", { cls: "ghost" });
-    var d = dialog((row ? "Editar " : "Nueva ") + E.one, h("form", { onsubmit: function (e) { e.preventDefault(); go(); } }, grid, pvBox), [cancel, save]);
+    var d = dialog((row && row.id != null ? "Editar " : "Nueva ") + E.one, h("form", { onsubmit: function (e) { e.preventDefault(); go(); } }, grid, pvBox), [cancel, save]);
     paintPv();
     d._guard = function () { return !dirty || window.confirm("Hay cambios sin guardar. ¿Descartarlos?"); };
     cancel.onclick = function () { if (d._guard()) d.close(); };
@@ -373,7 +379,7 @@
   /* ---------- Marco de la app ---------- */
   /* Mismo orden que la página. El cuarto valor es un título de grupo. */
   var TABS = [["resumen", "Resumen", "dashboard"], ["inicio", "Inicio", "home", "La página, de arriba abajo"], ["conoceme", "Conóceme y redes", "person"], ["novedades", "Novedades", "campaign"], ["proyectos", "Proyectos", "apps"], ["libros", "Libros", "menu_book"], ["galeria", "Galería", "photo_library"], ["avances", "Avances", "history"], ["buzon", "Buzón", "mail"],
-    ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["fechas", "Fechas", "cake"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
+    ["versiones", "Versiones", "label", "Otras cosas"], ["ruta", "Ruta", "timeline"], ["fechas", "Fechas", "cake"], ["papelera", "Papelera", "delete"], ["ajustes", "Contacto y avisos", "tune"], ["archivos", "Archivos", "folder"]];
   var VIEWS = {};
   function setTheme() { var t = root.dataset.theme === "dark" ? "light" : "dark"; root.dataset.theme = t; try { localStorage.setItem("cp-theme", t); } catch (e) {} }
   function buildApp() {
@@ -551,6 +557,8 @@
   }
 
   /* ---------- Listas genéricas ---------- */
+  function hoyLocal() { var d = new Date(); return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  var VER_SITIO = { novedades: "/novedades", proyectos: "/#proyectos", libros: "/#libros", galeria: "/#galeria", avances: "/#avances", redes: "/links" };
   function listView(name, embed) {
     return function (V) {
       var E = ENT[name], items = [], q = "", flt = "todos";
@@ -567,7 +575,7 @@
       if (name === "galeria") extra = dropZone(reload);
       var help = E.help ? h("details", { class: "help" }, h("summary", {}, ic("help", "sm"), "Cómo funciona esta sección"), h("p", { text: E.help })) : null;
       [help, modeNote(name), extra].forEach(function (n) { if (n) V.appendChild(n); });
-      V.append(h("div", { class: "tools" }, h("div", { class: "search" }, ic("search", "sm"), search), seg, embed ? addBtn : null, count), list);
+      V.append(h("div", { class: "tools" }, h("div", { class: "search" }, ic("search", "sm"), search), seg, embed ? addBtn : null, VER_SITIO[name] ? h("a", { class: "btn ghost sm", href: VER_SITIO[name], target: "_blank", rel: "noopener" }, ic("open_in_new", "sm"), "Ver en el sitio") : null, count), list);
       loadSite().then(reload);
       function reload() { list.innerHTML = ""; list.appendChild(skeleton()); api("/api/admin/data?t=" + name).then(function (d) { if (!d.ok) { list.innerHTML = ""; list.appendChild(h("div", { class: "alert err" }, ic("close"), h("div", { text: errText(d) }))); return; } items = d.items; paint(); }); }
       function paint() {
@@ -586,18 +594,24 @@
         api("/api/admin/data", { method: "POST", json: { t: name, op: "reorder", ids: ids } }).then(function (x) { if (x.ok) reload(); else toast(errText(x), "err"); });
       }
       function togglePub(r) { api("/api/admin/data", { method: "POST", json: { t: name, op: "publish", ids: [r.id], value: r.publicado ? 0 : 1 } }).then(function (x) { if (x.ok) { toast(r.publicado ? "Pasó a borrador" : "Publicado"); reload(); loadMeta(); } else toast(errText(x), "err"); }); }
-      function del(r) { confirmDlg("Borrar", "Se borrará \"" + ((E.title ? E.title(r) : r.alt || r.src) || "este elemento") + "\" para siempre.", "Borrar", true).then(function (ok) { if (ok) api("/api/admin/data", { method: "POST", json: { t: name, op: "delete", id: r.id } }).then(function (x) { if (x.ok) { toast("Borrado"); reload(); loadMeta(); } else toast(errText(x), "err"); }); }); }
+      function del(r) { confirmDlg("Borrar", "Se borrará \"" + ((E.title ? E.title(r) : r.alt || r.src) || "este elemento") + "\". Podrás recuperarlo desde la papelera durante 30 días.", "Borrar", true).then(function (ok) { if (ok) api("/api/admin/data", { method: "POST", json: { t: name, op: "delete", id: r.id } }).then(function (x) { if (x.ok) { reload(); loadMeta(); toast("Borrado", "ok", x.papelera ? { label: "Deshacer", fn: function () { api("/api/admin/data", { method: "POST", json: { t: "papelera", op: "restore", id: x.papelera } }).then(function (y) { if (y.ok) { toast("Recuperado"); reload(); loadMeta(); } else toast(errText(y), "err"); }); } } : null); } else toast(errText(x), "err"); }); }); }
+      function duplicar(r) {
+        var c = Object.assign({}, r); delete c.id; c.publicado = 0; c.publicar_en = "";
+        ["titulo", "nombre", "texto"].some(function (k) { if (typeof c[k] === "string" && c[k]) { c[k] += " (copia)"; return true; } });
+        openEditor(name, c, reload, items.length);
+      }
       function acts(r, withMove) {
         var a = h("div", { class: "acts" });
         if (withMove) a.append(btn("", { cls: "ghost icon sm", icon: "arrow_upward", title: "Subir", on: function () { move(r, -1); } }), btn("", { cls: "ghost icon sm", icon: "arrow_downward", title: "Bajar", on: function () { move(r, 1); } }));
         a.append(btn("", { cls: "ghost icon sm", icon: "visibility", title: r.publicado ? "Pasar a borrador" : "Publicar", on: function () { togglePub(r); } }),
+          btn("", { cls: "ghost icon sm", icon: "copy", title: "Duplicar", on: function () { duplicar(r); } }),
           btn("", { cls: "ghost icon sm", icon: "edit", title: "Editar", on: function () { openEditor(name, r, reload, items.indexOf(r)); } }),
           btn("", { cls: "ghost icon sm", icon: "delete", title: "Borrar", on: function () { del(r); } }));
         return a;
       }
       function row(r) {
         var lead = h("div", { class: "lead" + (E.tone ? " tone-" + TONES[items.indexOf(r) % 3] : "") }); if (E.thumb && r[E.thumb]) lead.appendChild(h("img", { src: r[E.thumb], alt: "", loading: "lazy" })); else lead.appendChild(ic(E.icon));
-        var m = h("div", { class: "meta" }, E.meta(r).filter(Boolean).map(function (x) { return h("span", { class: "pill", text: String(x) }); }), r.publicado ? null : h("span", { class: "pill draft", text: "Borrador" }));
+        var m = h("div", { class: "meta" }, E.meta(r).filter(Boolean).map(function (x) { return h("span", { class: "pill", text: String(x) }); }), r.publicado ? (r.publicar_en && r.publicar_en > hoyLocal() ? h("span", { class: "pill sched", text: "Programada · " + r.publicar_en }) : null) : h("span", { class: "pill draft", text: "Borrador" }));
         var body = h("button", { class: "body", type: "button", onclick: function () { openEditor(name, r, reload, items.indexOf(r)); } }, h("div", { class: "rt", text: E.title(r) || "(sin título)" }), E.sub(r) ? h("div", { class: "rs", text: E.sub(r) }) : null, m);
         return h("div", { class: "row" + (r.publicado ? "" : " draft") }, lead, body, acts(r, E.order));
       }
@@ -640,6 +654,27 @@
     return z;
   }
   VIEWS.novedades = listView("novedades"); VIEWS.avances = listView("avances"); VIEWS.galeria = listView("galeria"); VIEWS.libros = listView("libros");
+  VIEWS.papelera = function (V) {
+    V.innerHTML = ""; var box = h("div", { class: "rows" });
+    var vaciar = btn("Vaciar papelera", { cls: "outline", icon: "delete", on: function () { confirmDlg("Vaciar papelera", "Se borrará todo lo que hay aquí. Esto sí es definitivo.", "Vaciar", true).then(function (ok) { if (ok) api("/api/admin/data", { method: "POST", json: { t: "papelera", op: "empty" } }).then(function (x) { if (x.ok) { toast("Papelera vacía"); load(); } else toast(errText(x), "err"); }); }); } });
+    V.append(h("p", { class: "hint", text: "Lo que borras en el panel se guarda aquí 30 días y puedes recuperarlo con su contenido original." }), h("div", { class: "tools" }, vaciar), box);
+    function nombre(it) { var f = it.fila || {}, e = ENT[it.tabla]; return (e && e.title ? e.title(f) : "") || f.titulo || f.nombre || f.texto || f.alt || f.src || "(sin título)"; }
+    function load() {
+      box.innerHTML = ""; box.appendChild(skeleton());
+      api("/api/admin/data?t=papelera").then(function (d) {
+        box.innerHTML = ""; if (!d.ok) { box.appendChild(h("div", { class: "alert err", text: errText(d) })); return; }
+        if (!d.items.length) { box.appendChild(empty("delete", "La papelera está vacía", "Lo que borres aparecerá aquí durante 30 días.")); return; }
+        d.items.forEach(function (it) {
+          var e = ENT[it.tabla] || {}, dias = Math.max(0, 30 - Math.floor((Date.now() - it.borrado) / 86400000));
+          box.appendChild(h("div", { class: "row" }, h("div", { class: "lead" }, ic(e.icon || "delete")),
+            h("div", { class: "body" }, h("div", { class: "rt", text: nombre(it) }), h("div", { class: "rs", text: (e.label || it.tabla) + " · se elimina en " + dias + " días" })),
+            h("div", { class: "acts" }, btn("Recuperar", { cls: "tonal sm", icon: "history", on: function () { api("/api/admin/data", { method: "POST", json: { t: "papelera", op: "restore", id: it.id } }).then(function (x) { if (x.ok) { toast("Recuperado"); load(); loadMeta(); } else toast(errText(x), "err"); }); } }),
+              btn("", { cls: "ghost icon sm", icon: "close", title: "Eliminar para siempre", on: function () { api("/api/admin/data", { method: "POST", json: { t: "papelera", op: "delete", id: it.id } }).then(function (x) { if (x.ok) load(); }); } }))));
+        });
+      });
+    }
+    load();
+  };
   VIEWS.proyectos = listView("proyectos"); VIEWS.versiones = listView("versiones"); VIEWS.fechas = listView("fechas");
 
   /* ---------- Ruta (tablero) ---------- */
@@ -689,6 +724,7 @@
           cards.push(card("Portada", "Lo primero que se ve al abrir la página. El título es el nombre del sitio y no se cambia desde aquí.", [F("tagline", "Frase bajo el título", { ph: S.tagline || "", max: 240, full: 1, hint: "Vacío = se usa la frase del archivo. Ahora mismo: " + (S.tagline || "(ninguna)") })]));
           cards.push(card("Estado del sitio", "La línea corta con un icono en el inicio, por ejemplo lo que estás haciendo ahora. Para que se vea, en Resumen pon la fuente de \"Estado\" en \"Panel\".", [F("estado_texto", "Texto", { ph: st.text || "Preparando algo nuevo", max: 140, full: 1 }), F("estado_icono", "Icono", { sel: ICONS, def: st.icon || "code" })]));
           cards.push(card("Aviso temporal", "Un banner cerrable arriba del sitio (por ejemplo \"Mantenimiento el sábado\"). Vacía el texto para quitarlo.", [F("aviso_texto", "Texto del aviso", { max: 200, full: 1 }), F("aviso_url", "Enlace (opcional)", { ph: "https://... o #buzon", max: 300 }), F("aviso_hasta", "Se oculta solo después de", { type: "date", max: 10, hint: "Vacío = sin fecha de fin." })]));
+          cards.push(card("Zona horaria", "Para que lo programado salga a tu hora. Colombia es -5. Vacío = hora universal.", [F("zona_horas", "Horas respecto a UTC", { max: 3, ph: "-5" })]));
         } else if (which === "conoceme") {
           cards.push(card("Quién eres", "El puesto o descripción corta que sale bajo tu nombre. Si lo dejas vacío se usa el del archivo del sitio.", [F("rol", "Rol", { max: 200, full: 1, ph: S.role || "", hint: "Ejemplo: Creador de contenido · Desarrollador · Escritor." })]));
           cards.push(card("Acerca de mí", "Si escribes aquí, reemplaza la biografía y las habilidades del repositorio. Separa los párrafos con una línea en blanco; una habilidad por línea. Vacío = se usa lo del repositorio.", [F("acerca_texto", "Biografía", { area: 1, max: 4000, full: 1, ph: (S.bio || []).join("\n\n") }), F("acerca_habilidades", "Habilidades", { area: 1, max: 1200, full: 1, ph: (S.skills || []).join("\n") })]));

@@ -1,5 +1,6 @@
 // GET /novedades.xml  →  RSS con las novedades publicadas en el panel.
 // Sirve para seguir la página desde un lector de noticias (Feedly, Thunderbird, etc.).
+import { hoy } from "./_lib/programar.js";
 import { ensureSchema } from "./_lib/admin.js";
 
 const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[c]));
@@ -10,7 +11,7 @@ export async function onRequestGet({ request, env }) {
   if (env.DB) {
     try {
       await ensureSchema(env);
-      rows = (await env.DB.prepare("SELECT id, fecha, titulo, descripcion, categoria FROM novedades WHERE publicado = 1 ORDER BY fecha DESC, id DESC LIMIT 30").all()).results || [];
+      rows = (await env.DB.prepare("SELECT id, fecha, titulo, descripcion, categoria FROM novedades WHERE publicado = 1 AND (publicar_en = '' OR publicar_en <= ?) ORDER BY fecha DESC, id DESC LIMIT 30").bind(await hoy(env)).all()).results || [];
     } catch (e) { rows = []; }
   }
   const items = rows.map((r) => {

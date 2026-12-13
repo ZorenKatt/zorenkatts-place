@@ -2,6 +2,7 @@
 //   GET  /api/admin/data?t=resumen|ajustes|<tabla>
 //   POST /api/admin/data  {t, op, ...}
 //        op: save {row} · delete {id} · reorder {ids} · publish {ids, value} · import {rows} · settings {values}
+//   GET  ?t=papelera  ·  POST {t:"papelera", op: restore|delete|empty, id}   (lo borrado se conserva 30 días)
 //   GET  ?t=export   →  respaldo completo (JSON)      POST {t:"respaldo", op:"restore", backup, confirmar:true}  →  restaurarlo
 import { json } from "../../_lib/util.js";
 import { guard, ensureSchema, TABLES, SETTINGS, coerce, purge } from "../../_lib/admin.js";
@@ -36,6 +37,10 @@ export async function onRequestGet({ request, env }) {
   if (t === "ajustes") {
     const { results } = await env.DB.prepare("SELECT clave, valor FROM ajustes").all();
     return json({ ok: true, values: Object.fromEntries(results.map((r) => [r.clave, r.valor])) });
+  }
+  if (t === "papelera") {
+    const { results } = await env.DB.prepare("SELECT id, tabla, fila, borrado FROM papelera ORDER BY borrado DESC LIMIT 200").all();
+    return json({ ok: true, items: results.map((r) => ({ id: r.id, tabla: r.tabla, borrado: r.borrado, fila: JSON.parse(r.fila) })) });
   }
   const def = TABLES[t];
   if (!def) return json({ ok: false, error: "bad-table" }, 400);
@@ -93,6 +98,26 @@ export async function onRequestPost({ request, env }) {
     return r.error ? json({ ok: false, error: r.error }, r.status || 400) : json(r);
   }
 
+  if (t === "papelera") {
+    const id = Number(b.id);
+    if (op === "empty") { await env.DB.prepare("DELETE FROM papelera").run(); return json({ ok: true }); }
+    if (!Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);
+    if (op === "delete") { await env.DB.prepare("DELETE FROM papelera WHERE id = ?").bind(id).run(); return json({ ok: true }); }
+    if (op === "restore") {
+      const it = await env.DB.prepare("SELECT tabla, fila FROM papelera WHERE id = ?").bind(id).first();
+      if (!it || !TABLES[it.tabla]) return json({ ok: false, error: "not-found" }, 404);
+      const fila = JSON.parse(it.fila), libre = !(await env.DB.prepare(`SELECT 1 FROM ${it.tabla} WHERE id = ?`).bind(fila.id).first());
+      const cols = Object.keys(fila).filter((c) => (c !== "id" || libre) && (c === "id" || c in TABLES[it.tabla].f));
+      await env.DB.batch([
+        env.DB.prepare(`INSERT INTO ${it.tabla} (${cols.join(",")}) VALUES (${cols.map(() => "?").join(",")})`).bind(...cols.map((c) => fila[c])),
+        env.DB.prepare("DELETE FROM papelera WHERE id = ?").bind(id)
+      ]);
+      await purge(request);
+      return json({ ok: true, tabla: it.tabla });
+    }
+    return json({ ok: false, error: "bad-op" }, 400);
+  }
+
   const def = TABLES[t];
   if (!def) return json({ ok: false, error: "bad-table" }, 400);
 
@@ -121,9 +146,13 @@ export async function onRequestPost({ request, env }) {
   if (op === "delete") {
     const id = Number(b.id);
     if (!Number.isInteger(id)) return json({ ok: false, error: "bad-id" }, 400);
-    await env.DB.prepare(`DELETE FROM ${t} WHERE id = ?`).bind(id).run();
+    // Antes de borrar se guarda una copia en la papelera (30 días) para poder deshacer.
+    const fila = await env.DB.prepare(`SELECT * FROM ${t} WHERE id = ?`).bind(id).first();
+    const pasos = [env.DB.prepare(`DELETE FROM ${t} WHERE id = ?`).bind(id), env.DB.prepare("DELETE FROM papelera WHERE borrado < ?").bind(Date.now() - 30 * 86400000)];
+    if (fila) pasos.unshift(env.DB.prepare("INSERT INTO papelera (tabla, fila, borrado) VALUES (?, ?, ?)").bind(t, JSON.stringify(fila), Date.now()));
+    const res = await env.DB.batch(pasos);
     await purge(request);
-    return json({ ok: true });
+    return json({ ok: true, papelera: fila ? res[0].meta.last_row_id : null });
   }
 
   if (op === "reorder" && def.f.orden) {
