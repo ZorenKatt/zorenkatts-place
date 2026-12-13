@@ -1,4 +1,4 @@
-# Revisa que los scripts no tengan errores de sintaxis en cada push y pull request.
+# En cada push y pull request: sintaxis, pruebas de las funciones y prueba de navegador.
 # El despliegue lo hace Cloudflare Pages solo, al conectar este repositorio (ver README).
 name: Revisión
 
@@ -16,3 +16,10 @@ jobs:
           node-version: 24
       - name: Sintaxis de los scripts del sitio y de las funciones
         run: node scripts/check.mjs
+      - name: Pruebas de las funciones (base D1 simulada)
+        run: node scripts/test.mjs
+      - name: Prueba en navegador (inicio y botón Guardar del panel)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          node scripts/smoke.mjs

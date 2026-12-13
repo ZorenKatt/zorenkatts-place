@@ -94,7 +94,7 @@ html[data-theme="dark"] .tone-1 { --sc-bg: var(--surface-container-highest); --s
 .sc-ico .icon { width: 24px; height: 24px; }
 .sc-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; margin-top: auto; }
 .sc-body b { font: 600 1.02rem/1.25 var(--font-display); overflow-wrap: anywhere; }
-.sc-body small { font-size: 0.8rem; opacity: 0.82; }
+.sc-body small { font-size: 0.8rem; opacity: 0.95; }
 .sc-go { position: absolute; top: 14px; right: 14px; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--sc-fg) 14%, transparent); transition: transform 0.35s var(--ease-spring); }
 .sc-go .icon { width: 18px; height: 18px; }
 .strip-card:hover .sc-go { transform: translateX(3px) rotate(-45deg); }
@@ -184,7 +184,6 @@ html[data-theme="dark"] .tone-1 { --sc-bg: var(--surface-container-highest); --s
 
 /* Panel lateral */
 
-@keyframes px-blink { 50% { opacity: 0.15; } }
 
 
 /* Fila «Explora» en pixel art */

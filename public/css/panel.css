@@ -110,8 +110,6 @@ html[data-fs="2"] { font-size: 125%; }
 html.calm *,
 html.calm *::before,
 html.calm *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
-html.calm .confetti-canvas,
-html.calm .lights { display: none !important; }
 
 @media (prefers-reduced-motion: reduce) {
 .pn-pane,
@@ -210,12 +208,12 @@ html.calm .lights { display: none !important; }
 .ob-body { display: flex; flex-direction: column; gap: 6px; padding: 22px 20px 20px; max-height: min(86dvh, 720px); overflow: auto; }
 .ob-head { text-align: center; margin-bottom: 4px; }
 .ob-head h2 { margin: 6px 0 4px; font-size: 1.5rem; }
-.ob-head p { margin: 0; color: var(--on-surface-variant); font-size: 0.92rem; }
+.ob-head p { margin: 0; color: var(--on-surface); font-size: 0.92rem; }
 .ob-paw { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--primary-container); color: var(--on-primary-container); }
 .ob-paw .icon { width: 28px; height: 28px; }
 .ob-rows { display: grid; gap: 4px; margin-top: 10px; }
 .ob-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 6px 4px; }
 .ob-l { display: flex; flex-direction: column; font-weight: 500; }
-.ob-l small { font-weight: 400; font-size: 0.78rem; color: var(--on-surface-variant); }
+.ob-l small { font-weight: 400; font-size: 0.78rem; color: var(--on-surface); }
 .ob-act { margin-top: 14px; display: flex; justify-content: flex-end; }
 .ob-body .pn-h { margin: 12px 0 6px; }

@@ -1,5 +1,11 @@
 # Historial de cambios — Zoren's Place
 
+## v4.9.0
+- **Pruebas automáticas:** `npm test` prueba el panel, el respaldo, los límites de frecuencia, el RSS y el sitemap sobre una base D1 simulada; `npm run smoke` abre la página y el panel en un navegador (carga sin errores, sin desbordes y el botón Guardar guarda). El CI las ejecuta en cada push.
+- **Accesibilidad:** revisión automática con axe en claro, oscuro y clásico: se corrigen contrastes (botón Conóceme, menú activo del estilo clásico, textos del pie, tarjetas del hero, ventana de bienvenida, ajustes y logo del panel) y se añade el área principal a la página de novedades.
+- **CSS:** se retiran reglas y animaciones sin uso (unos 2,6 KB); el aspecto no cambia.
+- **Seguridad menor:** el buzón admite 5 mensajes por hora por visitante y deja de aceptar nuevos si hay 300 sin revisar.
+
 ## v4.8.3
 - El gatito dormido de las secciones vacías ahora es siamés como la mascota: orejas, cola y patita oscuras, sin rayas.
 - El nombre del pie de página usa los mismos colores que el logo de arriba y va sobre una pegatina (borde de troquelado, sombra plana, esquina despegada), en claro y oscuro y en el estilo clásico.

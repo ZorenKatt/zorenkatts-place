@@ -1,13 +1,15 @@
 {
   "name": "zorenkatts-place",
-  "version": "4.8.3",
+  "version": "4.9.0",
   "private": true,
   "description": "Zoren's Place: sitio personal estático con Cloudflare Pages Functions y D1",
   "scripts": {
     "dev": "npx wrangler pages dev public --ip 127.0.0.1 --port 8788",
     "db:local": "npx wrangler d1 execute zorenkatt-db --local --file=schema.sql",
     "db:remote": "npx wrangler d1 execute zorenkatt-db --remote --file=schema.sql",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "test": "node scripts/test.mjs",
+    "smoke": "node scripts/smoke.mjs"
   },
   "engines": {
     "node": ">=20"

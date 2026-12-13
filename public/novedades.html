@@ -48,14 +48,14 @@
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="wrap" id="main">
     <div class="top"><a class="back" href="/#novedades">← Volver a Zoren's Place</a></div>
     <h1>Todas las novedades</h1>
     <p class="lead" id="count"></p>
     <input id="q" type="search" placeholder="Buscar en las novedades…" aria-label="Buscar en las novedades" autocomplete="off">
     <div id="list"></div>
     <p class="none" id="none" hidden>No encontré nada con eso.</p>
-  </div>
+  </main>
   <script src="/api/contenido"></script>
   <script>window.SITE||document.write('<script src="/data/content.js"><\/script>')</script>
   <script>

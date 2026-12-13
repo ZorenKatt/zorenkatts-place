@@ -186,3 +186,7 @@ html[data-tema="retro"][data-theme="dark"] .hero-card { --hc-mut: #5e4e36; }
 html[data-tema="retro"] .footer .brand { display: flex; width: fit-content; position: relative; overflow: hidden; padding: 6px 20px 6px 8px; border-radius: 12px; background: #efe3c4; border: 3px solid #f7f0dc; box-shadow: 0 0 0 1.5px #17120e, 3px 5px 0 1.5px #17120e; transform: rotate(-2deg); }
 html[data-tema="retro"] .footer .brand > span, html[data-tema="retro"] .footer .brand .bm { color: #17120e; }
 html[data-tema="retro"] .footer .brand::after { content: ""; position: absolute; right: 0; bottom: 0; width: 15px; height: 15px; background: linear-gradient(135deg, transparent 50%, rgba(23, 18, 14, 0.22) 50%); pointer-events: none; }
+
+/* Contraste: ítem activo del menú y texto del pie */
+html[data-tema="retro"] .nav a[aria-current="true"] { color: var(--on-primary); }
+html[data-tema="retro"] .footer p + p { opacity: 1; }

@@ -1,8 +1,9 @@
 // Buzón de mensajes — GET /api/guestbook (aprobados) · POST /api/guestbook (nuevo mensaje)
 // Necesita el enlace (binding) D1 llamado DB. Ver README y schema.sql.
 import { json, clean, ipHash, verifyTurnstile } from "../_lib/util.js";
+import { excedido } from "../_lib/limite.js";
 
-const MAX_NAME = 40, MAX_TEXT = 280, COOLDOWN_MS = 30000;
+const MAX_NAME = 40, MAX_TEXT = 280, COOLDOWN_MS = 30000, MAX_POR_HORA = 5, MAX_PENDIENTES = 300;
 
 export async function onRequestGet({ env }) {
   if (!env.DB) return json({ ok: false, error: "no-db" }, 503);
@@ -31,6 +32,10 @@ export async function onRequestPost({ request, env }) {
     .prepare("SELECT COUNT(*) AS n FROM guestbook WHERE ip_hash = ? AND created_at > ?")
     .bind(hash, now - COOLDOWN_MS).first();
   if (recent && recent.n > 0) return json({ ok: false, error: "slow-down" }, 429);
+
+  if (await excedido(request, env, "buzon", MAX_POR_HORA, 3600000)) return json({ ok: false, error: "slow-down" }, 429);
+  const pend = await env.DB.prepare("SELECT COUNT(*) AS n FROM guestbook WHERE approved = 0").first();
+  if (pend && pend.n >= MAX_PENDIENTES) return json({ ok: false, error: "full" }, 503);   // buzón lleno de mensajes sin revisar
 
   const approved = env.AUTO_APPROVE === "1" ? 1 : 0;                   // por defecto, tú los apruebas
   await env.DB

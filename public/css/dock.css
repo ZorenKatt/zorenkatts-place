@@ -145,16 +145,6 @@ html .strip-card[data-t="s"][data-v="tonal"] { --sc-bg: var(--secondary-containe
 
 /* ---------- Paleta Material (tarjeta «Hoy») ---------- */
 .mp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid color-mix(in srgb, var(--hc-fg) 16%, transparent); flex-wrap: wrap; }
-.mp-lab { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--hc-mut); }
-.mp-dots { display: flex; gap: 8px; }
-.mp-dot {
-  position: relative; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; cursor: pointer;
-  background: var(--c, var(--hc-mut)); border: 0; color: var(--hc-bg); transition: transform 0.35s var(--ease-spring), box-shadow 0.25s;
-}
-.mp-dot:hover { transform: scale(1.14); }
-.mp-dot[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--hc-bg), 0 0 0 4px var(--hc-fg); }
-.mp-dot.auto { background: conic-gradient(var(--primary), var(--tertiary), var(--secondary), var(--primary)); }
-.mp-dot .icon { width: 16px; height: 16px; }
 
 
 /* Rendimiento: lo que queda fuera de pantalla no se pinta ni se calcula hasta que se acerca */

@@ -31,6 +31,8 @@ functions/               código de servidor (Pages Functions)
 schema.sql               tablas de D1
 wrangler.toml            configuración de Cloudflare (D1 y R2)
 scripts/check.mjs        revisa la sintaxis de todos los scripts (npm run check)
+scripts/test.mjs         pruebas de las funciones sobre una D1 simulada (npm test)
+scripts/smoke.mjs        prueba en navegador con Playwright (npm run smoke)
 CHANGELOG.md             historial de cambios
 ```
 
@@ -145,6 +147,8 @@ y aplícalo con `wrangler d1 execute ... --file=`. Guárdalo fuera del repositor
 npm run db:local   # crea las tablas en una base D1 local
 npm run dev        # sirve public/ con las funciones en http://127.0.0.1:8788
 npm run check      # revisa la sintaxis de todos los scripts
+npm test           # pruebas de las funciones (panel, respaldo, límites, RSS, sitemap)
+npm run smoke      # prueba en navegador; necesita: npm i --no-save playwright && npx playwright install chromium
 ```
 
 Para probar `/admin` en local crea un archivo `.dev.vars` con `ADMIN_TOKEN=lo-que-quieras` (ya está en `.gitignore`).

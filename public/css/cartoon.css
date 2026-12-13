@@ -378,3 +378,7 @@ html[data-tema="modern"][data-theme="dark"] .pop .ver-list li.is-now small { col
 html[data-tema="modern"][data-theme="dark"] .pop .ver-list::-webkit-scrollbar-thumb { background: #ffa66b; }
 html[data-tema="modern"][data-theme="dark"] .pop .rt-vbadge { background: #ffa66b; color: #2a1f4d; }
 html[data-tema="modern"][data-theme="light"] .pop { background: #fff0a6; }
+
+/* Contraste: texto del botón Conóceme en modo claro */
+html[data-tema="modern"]:not([data-theme="dark"]) #hero-bio { color: #6a48bb; }
+html[data-tema="modern"]:not([data-theme="dark"]) .pn-h { color: #5f3fb0; }
