@@ -135,6 +135,10 @@
   var sw = CP.$("#pet-switch"), tog = CP.$("#pet-toggle"), enabled = true;
   var combo = 0, lastTap = 0, trickT = 0, holdT = 0, menuT = 0, holding = false, menu = null;
 
+  /* Momento del día: de noche duerme antes y más; por la mañana se estira */
+  function periodo() { var h = new Date().getHours(); return h >= 22 || h < 5 ? "noche" : h < 12 ? "manana" : h < 19 ? "tarde" : "anochecer"; }
+  var per = periodo(), samples = [], vx = 0, tumbleT = 0, scared = false;
+  var vyImpact = 0;
   function W() { return innerWidth <= 640 ? 72 : 108; }
   function H() { return W() * VH / VW; }
   function rnd(a, b) { return a + Math.random() * (b - a); }
@@ -145,6 +149,7 @@
   function clampX(v) { return Math.max(4, Math.min(innerWidth - W() - 4, v)); }
 
   function say(text, ms) {
+    if (!bubble) return;
     bubble.textContent = text;
     bubble.classList.add("show");
     bubble.style.setProperty("--bx", "0px");
@@ -232,8 +237,8 @@
   }
 
   /* ---------- Trucos y reacciones ---------- */
-  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff", "dance", "pounce", "perk", "tilt"];
-  var TMS = { dance: 1600, pounce: 900, yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600, perk: 700, tilt: 1000 };
+  var TRICKS = ["hop", "spin", "wiggle", "stretch", "groom", "shock", "roll", "wave", "loaf", "yawn", "nod", "sniff", "dance", "pounce", "perk", "tilt", "sneeze"];
+  var TMS = { sneeze: 700, dance: 1600, pounce: 900, yawn: 1800, nod: 900, sniff: 1200, hop: 650, spin: 800, wiggle: 700, stretch: 1500, groom: 2200, shock: 700, roll: 1100, wave: 1400, loaf: 2600, perk: 700, tilt: 1000 };
   var TSAY = { dance: ["¡A bailar!", "*baila*"], pounce: ["¡Te atrapé!", "¡Hop, hop!"], yawn: ["*bosteza* Aaaah", "Tengo sueñito…"], nod: ["Mmm, sí, sí", "Buena idea"], sniff: ["*olfatea*", "¿Y esto qué es?"], hop: ["¡Hop!", "¡Boing!"], spin: ["¡Wiii!", "Me mareo…"], wiggle: ["Mrrp mrrp", "*mueve el trasero*"], stretch: ["*se estira* Mrrrp", "Aaaah, qué rico"], groom: ["*se lame la patita*", "Hay que estar presentable"], shock: ["¡Uy!", "¡Qué susto!"], roll: ["¡Soy una croqueta!", "*rueda*"], wave: ["¡Hola!", "¡Hey!"], loaf: ["*modo pan*", "Soy un pan de gato"] };
   function trick(name, quietly) {
     if (!el || still || state === "held" || state === "fall" || state === "walk") return false;
@@ -299,10 +304,20 @@
     } else if (state === "fall") {
       vy -= 2100 * dt;
       y += vy * dt;
+      x += vx * dt;
+      var mx = innerWidth - W() - 4;
+      if (x < 4 || x > mx) { x = x < 4 ? 4 : mx; if (Math.abs(vx) > 160) { vx = -vx * 0.55; el.classList.add("land"); setTimeout(function () { el && el.classList.remove("land"); }, 300); } else vx = 0; }
+      if (Math.abs(vx) > 120) setFace(vx > 0 ? 1 : -1);
       if (y <= 0) {
         y = 0;
+        if (!vyImpact) vyImpact = Math.abs(vy);
+        vx *= 0.6;
         if (Math.abs(vy) > 280) vy = -vy * 0.32;
-        else { vy = 0; setState("sit"); place(); el.classList.add("land"); setTimeout(function () { el && el.classList.remove("land"); }, 450); scheduleIdle(1500); return; }
+        else {
+          vy = 0; vx = 0; setState("sit"); place(); el.classList.remove("flying"); el.classList.add("land"); setTimeout(function () { el && el.classList.remove("land"); }, 450);
+          if (vyImpact > 1000) { el.classList.add("dizzy"); say("Uf… me mareé.", 1800); setTimeout(function () { el && el.classList.remove("dizzy"); }, 1900); }
+          vyImpact = 0; scheduleIdle(1500); return;
+        }
       }
     } else if (state !== "held") { return; }
     place();
@@ -327,12 +342,13 @@
     if (!el || state === "held" || state === "fall") return;
     if (document.hidden) { scheduleIdle(4000); return; }
     var idleFor = performance.now() - lastTouch, r = Math.random();
+    var noche = per === "noche", siesta = new Date().getHours() >= 14 && new Date().getHours() < 16;
     if (state === "sleep") {
-      if (idleFor > 70000) { setState("sit"); say("*se estira* ¡Mrrrp!", 1600); }
+      if (idleFor > (noche ? 150000 : 70000)) { setState("sit"); say("*se estira* ¡Mrrrp!", 1600); }
       scheduleIdle(9000);
       return;
     }
-    if (idleFor > 22000 && r < 0.45) {                  // lleva rato solo: se duerme
+    if (idleFor > (noche ? 9000 : siesta ? 15000 : 22000) && r < (noche ? 0.75 : siesta ? 0.6 : 0.45)) {   // lleva rato solo: se duerme
       setState("sleep");
       scheduleIdle(9000);
       return;
@@ -379,10 +395,13 @@
       clearTimeout(holdT); clearTimeout(menuT); holding = false; el.classList.remove("purr-hold");
       stopMotion();
       clearTimeout(idleTimer);
-      setState("held");
+      setState("held"); scared = false; samples = [];
       el.classList.add("dragging");
       say("¡Miau!", 1200);
     }
+    var tn = performance.now(); samples.push({ t: tn, x: e.clientX, y: e.clientY });
+    while (samples.length > 1 && tn - samples[0].t > 140) samples.shift();
+    if (!scared && e.clientY < innerHeight * 0.3) { scared = true; say("¡Tengo vértigo!", 1500); }
     x = clampX(e.clientX - W() / 2);
     y = Math.max(0, innerHeight - (parseFloat(getComputedStyle(el).bottom) || 4) - H() - e.clientY + H() * 0.2);
     place();
@@ -398,7 +417,16 @@
     if (wasMenu) return;
     if (!moved) { petIt(); if (wasHold) hearts(3); return; }
     if (still || y < 1) { y = 0; setState("sit"); place(); scheduleIdle(1500); return; }
-    vy = 0; setState("fall"); startLoop();
+    vx = 0; vy = 0; vyImpact = 0;
+    var a = samples[0], b = samples[samples.length - 1];
+    if (a && b && b.t - a.t > 20 && performance.now() - b.t < 90) {
+      var dts = (b.t - a.t) / 1000;
+      vx = Math.max(-1200, Math.min(1200, (b.x - a.x) / dts * 0.7));
+      vy = Math.max(-300, Math.min(1000, -(b.y - a.y) / dts * 0.7));
+      if (Math.hypot(vx, vy) > 650) { el.classList.add("flying"); if (CP.ach) CP.ach.unlock("lanzador"); say("¡Wiiii!", 1400); }
+    }
+    samples = [];
+    setState("fall"); startLoop();
   }
   function onKey(e) {
     if (e.key === "Enter" && e.shiftKey || e.key === "ContextMenu" || e.key === "F10" && e.shiftKey) { e.preventDefault(); openMenu(); }
@@ -573,11 +601,19 @@
   function greet() {
     if (!el || state === "sleep") return;
     var h = new Date().getHours();
-    var m = h < 6 ? "¿Despierto a esta hora? Mrrp." : h < 12 ? "¡Buenos días!" : h < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
+    var m = h < 6 ? "¿Despierto a esta hora? Mrrp." : h < 12 ? "¡Buenos días! *se estira*" : h < 19 ? "¡Buenas tardes!" : "¡Buenas noches!";
     var first = !CP.store.get("cp-pet-intro");
     if (first) { try { CP.store.set("cp-pet-intro", "1"); } catch (e) {} m = "¡Hola! Me llamo Zoren. Mrrp."; }
     setTimeout(function () { if (el && state !== "held") say(m, first ? 3000 : 2200); }, 3200);
   }
+
+  var PER = { manana: "Ya es de día… mrrp, ¡buenos días!", tarde: "Ya pasó el mediodía. ¿Una siestita?", anochecer: "Está atardeciendo. Qué bonito.", noche: "Se hizo de noche. Yo me voy a dormir pronto." };
+  setInterval(function () {
+    var n = periodo();
+    if (n === per) return;
+    per = n;
+    if (el && state === "sit" && !drag && !document.hidden) { say(PER[n], 2600); trick(n === "manana" ? "stretch" : n === "noche" ? "yawn" : "nod", true); }
+  }, 60000);
 
   /* ---------- Interruptor del pie de página ---------- */
   /* (sw y tog se declaran arriba) */

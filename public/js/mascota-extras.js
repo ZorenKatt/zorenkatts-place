@@ -12,19 +12,13 @@
   var TIPS = ["Consejo: si no sabes qué hacer, siéntate sobre el teclado.", "Consejo: estírate. Yo lo hago cada cinco minutos.", "Consejo: toma agüita y descansa la vista.", "Consejo: una siesta al sol arregla casi todo.", "Consejo: las cajas siempre son buena idea."];
   CP.petItems = [
     ["Contar un chiste", "campaign", function () { say(pick(JOKES), 4200); trick("wiggle"); }],
-    ["Pedir un consejo", "auto_stories", function () { say(pick(TIPS), 4200); trick("wave"); }]
+    ["Pedir un consejo", "auto_stories", function () { say(pick(TIPS), 4200); trick("wave"); }],
+    ["Jugar (tecla G)", "sports_score", function () { if (CP.game) CP.game.open(); }]
   ];
 
   /* ---------- Reacciones de la mascota a lo que pasa ---------- */
   var lastSay = 0;
   function maybe(text, p, tr) { var n = Date.now(); if (n - lastSay < 22000 || Math.random() > (p == null ? 0.6 : p)) return; lastSay = n; say(text); if (tr) trick(tr); }
-  var SEC = { novedades: ["¿Qué hay de nuevo? Mrrp.", "wave"], proyectos: ["Cuántos proyectos… ¡y ninguno es una caja!", "wiggle"], libros: ["Shhh… hay libros aquí.", "loaf"], galeria: ["Pronto habrá fotos. ¡Quiero salir!", "hop"], avances: ["Aquí se ve todo lo que se está cocinando.", "wiggle"], buzon: ["¿Vas a escribir? ¡Deja un mensaje!", "wave"] };
-  if ("IntersectionObserver" in window) {
-    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && SEC[e.target.id]) maybe(SEC[e.target.id][0], 0.5, SEC[e.target.id][1]); }); }, { threshold: 0.55 });
-    setTimeout(function () { Array.prototype.forEach.call(document.querySelectorAll(".section[id]"), function (n) { io.observe(n); }); }, 3000);
-    var ft = document.querySelector(".footer");
-    if (ft) new IntersectionObserver(function (es) { if (es[0].isIntersecting) maybe("¡Llegaste hasta el final! Mrrp.", 0.7, "stretch"); }, { threshold: 0.6 }).observe(ft);
-  }
   /* Cambio de estilo */
   new MutationObserver(function () {
     lastSay = 0;
@@ -48,11 +42,9 @@
   ["pointerdown", "keydown", "scroll", "touchstart"].forEach(function (ev) { addEventListener(ev, function () { idleAt = Date.now(); yawned = false; }, { passive: true }); });
   setInterval(function () {
     if (!yawned && Date.now() - idleAt > 60000 && !document.hidden) { yawned = true; lastSay = 0; maybe(pick(["*bosteza* Aaaah…", "¿Seguimos? Mrrp.", "Me estoy quedando dormido…"]), 1, "stretch"); }
-    var h = new Date().getHours();
-    if (h >= 23 || h < 5) maybe("Ya es tarde… ¿no deberías dormir? Mrrp.", 0.04);
   }, 30000);
   /* Doble toque = estornudo */
-  document.addEventListener("dblclick", function (e) { if (e.target.closest && e.target.closest(".pet")) { trick("sneeze"); say("¡Achís!", 1200); } });
+  document.addEventListener("dblclick", function (e) { if (e.target.closest && e.target.closest(".pet")) { trick("sneeze"); say("¡Achís!", 1200); if (CP.ach) CP.ach.unlock("achis"); } });
 
   /* ---------- Menu contextual (clic derecho o pulsacion larga) ---------- */
   var cm = null;

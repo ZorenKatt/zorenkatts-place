@@ -48,7 +48,13 @@
     { id: "explorer", ic: "hub", t: "Explorador", d: "Visita todas las secciones" },
     { id: "classic", ic: "history_edu", t: "Viajero en el tiempo", d: "Descubre el tema clásico" },
     { id: "owl", ic: "dark_mode", t: "Búho nocturno", d: "Visita la página de madrugada" },
-    { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" }
+    { id: "search", ic: "search", t: "Curioso", d: "Usa el buscador" },
+    { id: "achis", ic: "pets", t: "Salud", d: "Haz estornudar a la mascota con un doble toque" },
+    { id: "lanzador", ic: "rocket_launch", t: "Lanzamiento", d: "Lanza a la mascota por los aires" },
+    { id: "fiel", ic: "favorite", t: "Visitante fiel", d: "Vuelve a la página en 3 días distintos" },
+    { id: "run100", ic: "sports_score", t: "Gatito corredor", d: "100 puntos en Gato Runner (tecla G)" },
+    { id: "run300", ic: "bolt", t: "Gato veloz", d: "300 puntos en Gato Runner" },
+    { id: "run600", ic: "emoji_events", t: "Leyenda felina", d: "600 puntos en Gato Runner" }
   ];
   var got = [];
   try { got = JSON.parse(get("cp-ach") || "[]"); } catch (e) { got = []; }
@@ -75,9 +81,15 @@
       if (n >= 50) CP.ach.unlock("pet50");
       if (n >= 200) CP.ach.unlock("pet200");
     },
-    score: function (n) { if (n >= 100) CP.ach.unlock("run100"); if (n >= 500) CP.ach.unlock("run500"); }
+    score: function (n) { if (n >= 100) CP.ach.unlock("run100"); if (n >= 300) CP.ach.unlock("run300"); if (n >= 600) CP.ach.unlock("run600"); },
+    has: function (id) { return got.indexOf(id) >= 0; }
   };
   CP.ach.check();
+  try {
+    var dias = JSON.parse(get("cp-dias") || "[]"), hoyS = new Date().toISOString().slice(0, 10);
+    if (dias.indexOf(hoyS) < 0) { dias.push(hoyS); set("cp-dias", JSON.stringify(dias.slice(-10))); }
+    if (dias.length >= 3) setTimeout(function () { CP.ach.unlock("fiel"); }, 4000);
+  } catch (e) { /* sin almacenamiento */ }
   var hr = new Date().getHours();
   if (hr >= 0 && hr < 5) setTimeout(function () { CP.ach.unlock("owl"); }, 2500);
   if (classic()) CP.ach.unlock("classic");

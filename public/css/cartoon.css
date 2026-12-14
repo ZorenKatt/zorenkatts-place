@@ -107,7 +107,7 @@ html[data-tema="modern"] .hero::before, html[data-tema="modern"] .hero::after { 
 html[data-tema="modern"] .hero-card { transform: rotate(1deg); }
 
 /* ---------- Entrada con rebote suave ---------- */
-html[data-tema="modern"].js .reveal { transform: translateY(22px) scale(0.97); transition: opacity 0.35s ease, transform 0.6s var(--pop); }
+html[data-tema="modern"].js .reveal { transform: translateY(22px) scale(0.97); transition: opacity 0.35s ease, transform 0.6s var(--pop); transition-delay: calc(var(--d, 0) * 70ms); }
 html[data-tema="modern"].js .reveal.in { transform: none; }
 @keyframes cpBob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-4px) rotate(-3deg); } }
 html[data-tema="modern"]:not(.calm):not(.lite) .brand-mark { animation: cpBob 3s ease-in-out infinite; transform-origin: 50% 80%; }

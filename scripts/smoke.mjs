@@ -60,6 +60,37 @@ await prueba("panel: el botón Guardar de una novedad guarda", async () => {
   await ctx.close();
 });
 
+await prueba("juego: la tecla G abre Gato Runner, se salta y Esc cierra", async () => {
+  const pg = await browser.newPage({ viewport: { width: 1000, height: 800 } });
+  const errores = [];
+  pg.on("pageerror", (e) => errores.push(e.message));
+  await pg.addInitScript("localStorage.setItem('cp-onboard','1')");
+  await pg.route("**/api/**", (r) => r.fulfill({ status: 404, body: "{}" }));
+  await pg.goto(base + "/"); await pg.waitForTimeout(1200);
+  await pg.evaluate("document.querySelectorAll('dialog[open]').forEach(d => d.close())");
+  await pg.keyboard.press("g"); await pg.waitForTimeout(500);
+  assert.equal(await pg.evaluate("!!document.querySelector('#game[open]')"), true);
+  await pg.keyboard.press("Space"); await pg.waitForTimeout(400);
+  const pix = await pg.evaluate("(() => { const c = document.querySelector('#game canvas'); const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 4 * 97) s.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]); return s.size; })()");
+  assert.ok(pix > 5, "el lienzo tiene dibujo");
+  await pg.keyboard.press("Escape"); await pg.waitForTimeout(600);
+  assert.equal(await pg.evaluate("!document.querySelector('#game[open]')"), true);
+  assert.deepEqual(errores, []);
+  await pg.close();
+});
+
+await prueba("panel: el menú lateral se desliza solo cuando no cabe", async () => {
+  const ctx = await browser.newContext({ viewport: { width: 1100, height: 480 } });
+  await ctx.addInitScript("sessionStorage.setItem('cp-admin','x')");
+  const pg = await ctx.newPage();
+  await pg.route("**/api/admin/**", (r) => r.fulfill({ json: { ok: true, items: [], values: {}, tablas: {}, almacen: "d1", buzon: { pendientes: 0, publicados: 0 }, archivos: { total: 0, bytes: 0 } } }));
+  await pg.goto(base + "/admin.html"); await pg.waitForSelector(".tab");
+  await pg.mouse.move(100, 300); await pg.mouse.wheel(0, 300); await pg.waitForTimeout(300);
+  const r = await pg.evaluate("[document.querySelector('.side').scrollTop, scrollY]");
+  assert.ok(r[0] > 100 && r[1] === 0, "se mueve el menú, no la página: " + r);
+  await ctx.close();
+});
+
 await browser.close(); server.close();
 if (fallos) process.exit(1);
 console.log("Prueba de navegador en orden.");

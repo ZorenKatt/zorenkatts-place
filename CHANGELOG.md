@@ -1,5 +1,14 @@
 # Historial de cambios — Zoren's Place
 
+## v4.14.0
+
+- Fase 4. Gato Runner: juego de carrera en pixel art al estilo del dinosaurio de Chrome, con el gato como protagonista (tecla G o menu de la mascota). Cajas, perros y pajaros como obstaculos, velocidad que sube poco a poco, fondos que cambian de color con la puntuacion siguiendo la paleta de la pagina (dia y noche) y tres trofeos en los logros (100, 300 y 600 puntos).
+- Mascota: de noche se duerme antes y mas; avisa cuando cambia el momento del dia. Se puede lanzar con velocidad: rebota en los bordes, da vueltas y se marea con un golpe fuerte; tiene vertigo si la subes mucho. Tres logros nuevos.
+- Limpieza: reacciones duplicadas a las secciones, truco de estornudo sin registrar y reglas repetidas en el CSS.
+- Animaciones: la entrada escalonada de las tarjetas vuelve a funcionar en el estilo moderno y el retro; transicion suave entre paginas donde el navegador lo permite.
+- Panel: el menu lateral se desliza por si solo cuando no cabe en pantallas bajas.
+- Datos para buscadores: Instagram y Facebook en el perfil y nombres alternativos (Zoren, ZorenKatt, Zoren Katt, ZorenCat). El mapa del sitio declara el XML con salto de linea.
+
 ## v4.13.0
 
 - Fase 3, parte 2: pagina `/ahora` ("Ahora mismo") que se escribe desde el panel (Inicio > Ahora mismo); buscador `/buscar` (novedades, proyectos, libros y avances publicados; funciona sin JavaScript); modo lectura con tamano de letra en las paginas de novedad y proyecto.

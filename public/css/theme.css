@@ -145,3 +145,7 @@
   --box-light: #b4814d;
   --box-dark: #5e3d1f;
 }
+
+/* Cambio suave entre páginas del sitio (donde el navegador lo permite) */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

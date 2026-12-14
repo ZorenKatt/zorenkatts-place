@@ -78,7 +78,7 @@ html[data-tema="retro"] .tp { border: 2px solid var(--ol); border-radius: 999px;
 
 /* ---------- Inicio y entradas a saltos ---------- */
 html[data-tema="retro"] .hero::before, html[data-tema="retro"] .hero::after { display: none; }
-html[data-tema="retro"].js .reveal { transform: translateY(14px); transition: opacity 0.3s steps(3, end), transform 0.3s steps(3, end); }
+html[data-tema="retro"].js .reveal { transform: translateY(14px); transition: opacity 0.3s steps(3, end), transform 0.3s steps(3, end); transition-delay: calc(var(--d, 0) * 60ms); }
 html[data-tema="retro"].js .reveal.in { transform: none; }
 @media (prefers-reduced-motion: reduce) { html[data-tema="retro"] .brand-mark { animation: none; } html[data-tema="retro"] .btn, html[data-tema="retro"] .reveal { transition-duration: 0.01ms; } }
 
