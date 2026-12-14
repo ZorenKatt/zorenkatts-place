@@ -1,5 +1,9 @@
 # Historial de cambios — Zoren's Place
 
+## v4.14.3
+
+- robots.txt: se permite `/api/contenido`. Es el script que carga el contenido publico de la pagina y Google lo tenia bloqueado, asi que veia la pagina sin ese contenido.
+
 ## v4.14.2
 
 - El apple-touch-icon (`icon-180.png`) tenia la cara del gato y Google la usaba como icono; ahora es la huella, igual que el resto.
