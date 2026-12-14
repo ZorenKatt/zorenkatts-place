@@ -8,7 +8,7 @@ const data = await import("../functions/api/admin/data.js");
 const pet = await import("../functions/api/pet.js");
 const buzon = await import("../functions/api/guestbook.js");
 const rss = await import("../functions/novedades.xml.js");
-const mapa = await import("../functions/sitemap.xml.js");
+const mapa = await import("../functions/sitemap-contenido.xml.js");
 const contenido = await import("../functions/api/contenido.js");
 
 const req = (url, o = {}, ip = "1.1.1.1") => new Request("http://sitio" + url, { ...o, headers: { "cf-connecting-ip": ip, "content-type": "application/json", ...(o.headers || {}) } });

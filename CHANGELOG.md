@@ -1,5 +1,9 @@
 # Historial de cambios — Zoren's Place
 
+## v4.14.1
+
+- Mapa del sitio: `sitemap.xml` vuelve a ser un archivo estatico con las paginas principales (Google no lograba leer el generado por funcion). Las novedades y proyectos publicados salen en `sitemap-contenido.xml`; ambos estan en `robots.txt`.
+
 ## v4.14.0
 
 - Fase 4. Gato Runner: juego de carrera en pixel art al estilo del dinosaurio de Chrome, con el gato como protagonista (tecla G o menu de la mascota). Cajas, perros y pajaros como obstaculos, velocidad que sube poco a poco, fondos que cambian de color con la puntuacion siguiendo la paleta de la pagina (dia y noche) y tres trofeos en los logros (100, 300 y 600 puntos).

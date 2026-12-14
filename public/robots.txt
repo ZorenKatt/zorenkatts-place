@@ -3,3 +3,4 @@ Allow: /
 Disallow: /admin
 Disallow: /api/
 Sitemap: https://zorenkatt.pages.dev/sitemap.xml
+Sitemap: https://zorenkatt.pages.dev/sitemap-contenido.xml
