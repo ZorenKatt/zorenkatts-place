@@ -1,6 +1,6 @@
 {
   "name": "zorenkatts-place",
-  "version": "4.14.1",
+  "version": "4.14.2",
   "private": true,
   "description": "Zoren's Place: sitio personal estático con Cloudflare Pages Functions y D1",
   "scripts": {

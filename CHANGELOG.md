@@ -1,5 +1,10 @@
 # Historial de cambios — Zoren's Place
 
+## v4.14.2
+
+- El apple-touch-icon (`icon-180.png`) tenia la cara del gato y Google la usaba como icono; ahora es la huella, igual que el resto.
+- Todas las paginas (inicio, 404, links, novedades, admin y las generadas por el servidor) declaran el mismo conjunto de iconos.
+
 ## v4.14.1
 
 - Mapa del sitio: `sitemap.xml` vuelve a ser un archivo estatico con las paginas principales (Google no lograba leer el generado por funcion). Las novedades y proyectos publicados salen en `sitemap-contenido.xml`; ambos estan en `robots.txt`.

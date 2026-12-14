@@ -35,7 +35,10 @@ ${o.noindex ? '<meta name="robots" content="noindex">\n' : ""}
 <meta name="twitter:title" content="${esc(o.titulo)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta name="twitter:image" content="${esc(img)}">
+<link rel="apple-touch-icon" href="/assets/icon-180.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png">
 <link rel="stylesheet" href="/css/theme.css">
 <link rel="stylesheet" href="/css/cartoon.css">
 <link rel="stylesheet" href="/css/pagina.css">
